@@ -585,54 +585,57 @@
     rafId = null;
   }
 
-  function nextTurn() {
-    stopTimers();
-    currentQ = pickNextQuestion();
-    dialogueText.textContent = "";
-    timerFill.style.transform = "scaleX(1)";
-    timerFill.classList.remove("low");
-    btnNormal.disabled = false;
-    btnCountry.disabled = false;
+  const ANSWER_WINDOW = 2000; // 話し始めてから2秒
 
-    phase = "typing";
-    speakerSvg.classList.add("talking");
-    speakerSvg.classList.remove("urgent");
+function nextTurn() {
+  stopTimers();
+  currentQ = pickNextQuestion();
+  dialogueText.textContent = "";
+  timerFill.style.transform = "scaleX(1)";
+  timerFill.classList.remove("low");
+  btnNormal.disabled = false;
+  btnCountry.disabled = false;
 
-    let idx = 0;
-    const text = currentQ.text;
-    typeTimer = setInterval(() => {
-      idx++;
-      dialogueText.textContent = text.slice(0, idx);
-      if (idx >= text.length) {
-        clearInterval(typeTimer);
-        typeTimer = null;
-        startCountdown();
-      }
-    }, 36);
-  }
+  phase = "typing";
+  speakerSvg.classList.add("talking");
+  speakerSvg.classList.remove("urgent");
 
-  function startCountdown() {
-    phase = "waiting";
-    speakerSvg.classList.remove("talking");
-    speakerSvg.classList.add("urgent");
-    waitStart = performance.now();
+  // 話し始めた瞬間にカウントダウン開始
+  startCountdown();
 
-    function updateBar() {
-      if (phase !== "waiting") return;
-      const elapsed = performance.now() - waitStart;
-      const remain = Math.max(0, 1 - elapsed / TIME_LIMIT);
-      timerFill.style.transform = `scaleX(${remain})`;
-      if (remain < 0.35) timerFill.classList.add("low");
-      if (elapsed < TIME_LIMIT) {
-        rafId = requestAnimationFrame(updateBar);
-      }
+  let idx = 0;
+  const text = currentQ.text;
+  typeTimer = setInterval(() => {
+    idx++;
+    dialogueText.textContent = text.slice(0, idx);
+    if (idx >= text.length) {
+      clearInterval(typeTimer);
+      typeTimer = null;
+      speakerSvg.classList.remove("talking");
     }
-    rafId = requestAnimationFrame(updateBar);
+  }, 36);
+}
 
-    deadlineTimer = setTimeout(() => {
-      gameOver("時間切れ！", `「${currentQ.text}」に2秒以内にツッコめなかった…`);
-    }, TIME_LIMIT);
+function startCountdown() {
+  waitStart = performance.now();
+
+  function updateBar() {
+    if (phase === "over" || phase === "idle") return;
+    const elapsed = performance.now() - waitStart;
+    const remain = Math.max(0, 1 - elapsed / ANSWER_WINDOW);
+    timerFill.style.transform = `scaleX(${remain})`;
+    if (remain < 0.35) timerFill.classList.add("low");
+    if (elapsed < ANSWER_WINDOW) {
+      rafId = requestAnimationFrame(updateBar);
+    }
   }
+  rafId = requestAnimationFrame(updateBar);
+
+  deadlineTimer = setTimeout(() => {
+    gameOver("時間切れ！", `「${currentQ.text}」に話し始めから2秒以内にツッコめなかった…`);
+  }, ANSWER_WINDOW);
+}
+
 
   function handleAnswer(selected) {
     if (phase !== "typing" && phase !== "waiting") return;
