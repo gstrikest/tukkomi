@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>当たり前やん！ vs アゼルバイジャン！</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --ink: #1a1a1a;
+    --accent: #d62828;
+    --normal: #222222;
+    --danger: #e63946;
+    --panel: #ffffff;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    overflow: hidden;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: radial-gradient(circle at 50% 35%, #fffdf8 0%, #eae4d6 100%);
+    overflow: hidden;
+  }
+
+  /* 画面揺れ・フラッシュ演出 */
+  .shake {
+    animation: shake 0.28s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  .shake-strong {
+    animation: shakeStrong 0.42s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes shake {
+    10%, 90% { transform: translate3d(-2px, 0, 0); }
+    20%, 80% { transform: translate3d(3px, 1px, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, -1px, 0); }
+    40%, 60% { transform: translate3d(4px, 1px, 0); }
+  }
+  @keyframes shakeStrong {
+    10%, 90% { transform: translate3d(-6px, 2px, 0) rotate(-0.8deg); }
+    20%, 80% { transform: translate3d(8px, -2px, 0) rotate(0.8deg); }
+    30%, 50%, 70% { transform: translate3d(-10px, 3px, 0) rotate(-1.2deg); }
+    40%, 60% { transform: translate3d(10px, -3px, 0) rotate(1.2deg); }
+  }
+
+  #flash {
+    position: fixed;
+    inset: 0;
+    background: #ff2a2a;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+  #flash.active {
+    animation: flashAnim 0.25s ease-out;
+  }
+  @keyframes flashAnim {
+    0% { opacity: 0.42; }
+    100% { opacity: 0; }
+  }
+
+  /* ヘッダー */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px 4px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    z-index: 5;
+  }
+  .badge {
+    background: rgba(26, 26, 26, 0.08);
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+  #scoreDisplay {
+    font-size: 16px;
+  }
+
+  /* ステージ（シルエット＋セリフ） */
+  #stage {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 8px;
+  }
+
+  #speakerWrap {
+    position: relative;
+    width: 240px;
+    height: 220px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  #speakerSvg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.12));
+  }
+
+  /* シルエットのモーション */
+  .talking #bodyGroup {
+    animation: talkBounce 0.16s infinite alternate ease-in-out;
+  }
+  .talking #head {
+    animation: headBob 0.14s infinite alternate ease-in-out;
+  }
+  .talking #armL {
+    animation: gestureL 0.22s infinite alternate ease-in-out;
+    transform-origin: 85px 128px;
+  }
+  .talking #armR {
+    animation: gestureR 0.19s infinite alternate ease-in-out;
+    transform-origin: 155px 128px;
+  }
+
+  .urgent #bodyGroup {
+    animation: talkBounce 0.09s infinite alternate ease-in-out;
+  }
+  .urgent #armL {
+    animation: gestureL 0.11s infinite alternate ease-in-out;
+    transform-origin: 85px 128px;
+  }
+  .urgent #armR {
+    animation: gestureR 0.11s infinite alternate ease-in-out;
+    transform-origin: 155px 128px;
+  }
+
+  @keyframes talkBounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-4px); }
+  }
+  @keyframes headBob {
+    from { transform: rotate(-2.5deg) translateY(0); }
+    to { transform: rotate(2.5deg) translateY(-2px); }
+  }
+  @keyframes gestureL {
+    from { transform: rotate(-8deg); }
+    to { transform: rotate(-38deg) translateY(-4px); }
+  }
+  @keyframes gestureR {
+    from { transform: rotate(8deg); }
+    to { transform: rotate(42deg) translateY(-6px); }
+  }
+
+  /* 肩から下に出るセリフボックス */
+  #dialogueArea {
+    position: relative;
+    width: calc(100% - 28px);
+    min-height: 112px;
+    margin-top: -18px;
+    background: var(--panel);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 16px 18px 20px;
+    box-shadow: 0 6px 0 var(--ink);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  #dialogueArea::before {
+    content: "";
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 18px;
+    height: 18px;
+    background: var(--panel);
+    border-left: 3px solid var(--ink);
+    border-top: 3px solid var(--ink);
+  }
+
+  #dialogueText {
+    font-size: clamp(19px, 5.2vw, 24px);
+    font-weight: 900;
+    line-height: 1.4;
+    text-align: center;
+    word-break: break-word;
+    min-height: 1.4em;
+  }
+
+  /* 2秒タイマーバー */
+  #timerTrack {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 8px;
+    height: 6px;
+    background: #e5e0d5;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  #timerFill {
+    width: 100%;
+    height: 100%;
+    background: var(--ink);
+    transform-origin: left center;
+    transform: scaleX(1);
+    transition: background-color 0.1s;
+  }
+  #timerFill.low {
+    background: var(--danger);
+  }
+
+  /* 下部ボタンエリア */
+  #controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 12px 14px max(20px, env(safe-area-inset-bottom));
+    z-index: 5;
+  }
+
+  .choice-btn {
+    appearance: none;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 20px 8px;
+    font-size: clamp(16px, 4.4vw, 20px);
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--ink);
+    transition: transform 0.06s, box-shadow 0.06s, opacity 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .choice-btn:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--ink);
+  }
+  .choice-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  #btnNormal {
+    background: #ffffff;
+    color: var(--ink);
+  }
+  #btnCountry {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  /* オーバーレイ（タイトル・ゲームオーバー） */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(244, 241, 234, 0.96);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .overlay.hidden {
+    display: none;
+  }
+
+  .title-main {
+    font-size: clamp(28px, 7.5vw, 38px);
+    font-weight: 900;
+    line-height: 1.25;
+    margin: 0 0 10px;
+  }
+  .title-sub {
+    font-size: 15px;
+    font-weight: 700;
+    color: #444;
+    margin: 0 0 24px;
+    line-height: 1.6;
+  }
+
+  .primary-btn {
+    border: 3px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    padding: 15px 40px;
+    border-radius: 999px;
+    box-shadow: 0 5px 0 #000;
+    cursor: pointer;
+    transition: transform 0.06s, box-shadow 0.06s;
+  }
+  .primary-btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #000;
+  }
+
+  .result-box {
+    width: 100%;
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 18px 16px;
+    margin: 14px 0 20px;
+    box-shadow: 0 5px 0 var(--ink);
+  }
+  .result-reason {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--danger);
+    margin: 0 0 8px;
+  }
+  .result-detail {
+    font-size: 15px;
+    font-weight: 700;
+    color: #333;
+    line-height: 1.5;
+    margin: 0;
+  }
+  .share-btn {
+    margin-top: 12px;
+    border: 2px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 10px 24px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .sound-note {
+    margin-top: 16px;
+    font-size: 12px;
+    color: #666;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div id="app">
+  <header>
+    <div class="badge" id="scoreDisplay">連続 0</div>
+    <div class="badge" id="statusBadge">音あり推奨</div>
+  </header>
+
+  <main id="stage">
+    <div id="speakerWrap">
+      <!-- 黒いシルエットの話し手 -->
+      <svg id="speakerSvg" viewBox="0 0 240 220" aria-hidden="true">
+        <g id="bodyGroup" fill="#1a1a1a">
+          <!-- 左腕 -->
+          <g id="armL">
+            <path d="M88,125 C62,138 42,162 28,176 C22,182 32,193 40,186 C56,170 72,154 92,146 Z"/>
+          </g>
+          <!-- 右腕 -->
+          <g id="armR">
+            <path d="M152,125 C178,136 198,158 212,172 C218,178 208,190 200,183 C184,168 168,154 148,146 Z"/>
+          </g>
+          <!-- 胴体（肩から下） -->
+          <path d="M72,220 L80,145 C82,126 96,116 120,116 C144,116 158,126 160,145 L168,220 Z"/>
+          <!-- 首 -->
+          <rect x="108" y="96" width="24" height="24" rx="8"/>
+          <!-- 頭 -->
+          <g id="head" style="transform-origin: 120px 80px;">
+            <ellipse cx="120" cy="64" rx="34" ry="40"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <section id="dialogueArea">
+      <div id="dialogueText"></div>
+      <div id="timerTrack">
+        <div id="timerFill"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="controls">
+    <button id="btnNormal" class="choice-btn" disabled>当たり前やん！</button>
+    <button id="btnCountry" class="choice-btn" disabled>アゼルバイジャン！</button>
+  </footer>
+
+  <!-- タイトル画面 -->
+  <div id="startOverlay" class="overlay">
+    <h1 class="title-main">当たり前やん！<br><span style="color:#d62828;">vs アゼルバイジャン！</span></h1>
+    <p class="title-sub">
+      黒いやつが早口でしゃべります。<br>
+      言い終わって<b>2秒以内</b>にツッコめ！
+    </p>
+    <button id="startBtn" class="primary-btn">スタート</button>
+    <div class="sound-note">🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生</div>
+  </div>
+
+  <!-- ゲームオーバー画面 -->
+  <div id="overOverlay" class="overlay hidden">
+    <div class="result-box">
+      <p class="result-reason" id="overReason">いや、アゼルバイジャンやろ</p>
+      <p class="result-detail" id="overDetail"></p>
+    </div>
+    <button id="retryBtn" class="primary-btn">もう一回</button>
+    <button id="shareBtn" class="share-btn">Xで結果をポスト</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ===== お題リスト（normal: 当たり前やん！ / country: アゼルバイジャン！） =====
+  const QUESTIONS = [
+    { text: "水に濡れたら、そら濡れるわな", type: "normal" },
+    { text: "朝になったら太陽が昇ってくる", type: "normal" },
+    { text: "冬はだいたい夏より寒い", type: "normal" },
+    { text: "お腹すいたらご飯食べたくなる", type: "normal" },
+    { text: "靴下は基本、左右セットで履く", type: "normal" },
+    { text: "スマホの充電、0%やったら電源落ちる", type: "normal" },
+    { text: "昨日寝てなかったら今日は眠い", type: "normal" },
+    { text: "氷は放っておいたら水になる", type: "normal" },
+    { text: "財布にお金入ってなかったら買われへん", type: "normal" },
+    { text: "赤信号のときは止まったほうがいい", type: "normal" },
+    { text: "コンビニのレジ袋、今は有料やで", type: "normal" },
+    { text: "火に近づきすぎたら普通に熱い", type: "normal" },
+    { text: "昨日カバンに入れといたやつ、何やったっけ", type: "country" },
+    { text: "バクーが首都の国、覚えてる？", type: "country" },
+    { text: "カスピ海の西側にある国といえば？", type: "country" },
+    { text: "今日のお弁当の隅っこに入ってたの、あれ何やっけ", type: "country" },
+    { text: "ジョージアの南東に隣接してる国といえば？", type: "country" },
+    { text: "昨日の夜、冷蔵庫開けて一番最初に目合ったの", type: "country" },
+    { text: "この流れで急に言わなあかん国名、分かるやろ", type: "country" }
+  ];
+
+  // ===== 音声エンジン（Web Audio API + 頭無音トリミング） =====
+  let audioCtx = null;
+  const buffers = { normal: null, country: null };
+
+  function trimLeadingSilence(buffer, threshold = 0.015) {
+    const channelData = buffer.getChannelData(0);
+    let startOffset = 0;
+    for (let i = 0; i < channelData.length; i++) {
+      if (Math.abs(channelData[i]) > threshold) {
+        startOffset = Math.max(0, i - 160); // ほんの少しだけ手前を残してブツ切り防止
+        break;
+      }
+    }
+    const newLength = buffer.length - startOffset;
+    if (newLength <= 0 || startOffset === 0) return buffer;
+
+    const trimmed = audioCtx.createBuffer(
+      buffer.numberOfChannels,
+      newLength,
+      buffer.sampleRate
+    );
+    for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+      const oldData = buffer.getChannelData(ch);
+      const newData = trimmed.getChannelData(ch);
+      newData.set(oldData.subarray(startOffset));
+    }
+    return trimmed;
+  }
+
+  async function loadAudio(key, url) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("fetch failed");
+      const arrayBuf = await res.arrayBuffer();
+      const decoded = await audioCtx.decodeAudioData(arrayBuf);
+      buffers[key] = trimLeadingSilence(decoded);
+    } catch (e) {
+      buffers[key] = null;
+    }
+  }
+
+  function playVoice(type) {
+    if (!audioCtx) return;
+    if (audioCtx.state === "suspended") audioCtx.resume();
+
+    const buf = buffers[type];
+    if (buf) {
+      const src = audioCtx.createBufferSource();
+      const gain = audioCtx.createGain();
+      src.buffer = buf;
+      // 少しだけピッチ＆速度を揺らして毎回のツッコミに変化をつける
+      src.playbackRate.value = type === "country"
+        ? 1.0 + (Math.random() * 0.05)
+        : 0.97 + (Math.random() * 0.09);
+      gain.gain.value = type === "country" ? 1.25 : 0.95;
+      src.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(0);
+    } else {
+      // ファイル未配置時のフォールバック音
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type === "country" ? "sawtooth" : "triangle";
+      osc.frequency.value = type === "country" ? 520 : 280;
+      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.14);
+    }
+  }
+
+  // ===== ゲーム状態 =====
+  const appEl = document.getElementById("app");
+  const flashEl = document.getElementById("flash");
+  const speakerSvg = document.getElementById("speakerSvg");
+  const dialogueText = document.getElementById("dialogueText");
+  const timerFill = document.getElementById("timerFill");
+  const scoreDisplay = document.getElementById("scoreDisplay");
+  const btnNormal = document.getElementById("btnNormal");
+  const btnCountry = document.getElementById("btnCountry");
+  const startOverlay = document.getElementById("startOverlay");
+  const overOverlay = document.getElementById("overOverlay");
+  const overReason = document.getElementById("overReason");
+  const overDetail = document.getElementById("overDetail");
+
+  let score = 0;
+  let normalStreak = 0;
+  let currentQ = null;
+  let phase = "idle"; // idle | typing | waiting | over
+  let typeTimer = null;
+  let deadlineTimer = null;
+  let rafId = null;
+  let waitStart = 0;
+  const TIME_LIMIT = 2000;
+
+  function triggerShake(strong = false) {
+    appEl.classList.remove("shake", "shake-strong");
+    void appEl.offsetWidth;
+    appEl.classList.add(strong ? "shake-strong" : "shake");
+  }
+
+  function triggerFlash() {
+    flashEl.classList.remove("active");
+    void flashEl.offsetWidth;
+    flashEl.classList.add("active");
+  }
+
+  function pickNextQuestion() {
+    // 最初の2問は必ず「当たり前やん！」でリズムを作る
+    let wantType = "normal";
+    if (score >= 2) {
+      const chance = Math.min(0.45, 0.14 + normalStreak * 0.08);
+      if (Math.random() < chance) wantType = "country";
+    }
+    const pool = QUESTIONS.filter(q => q.type === wantType);
+    const chosen = pool[Math.floor(Math.random() * pool.length)];
+    return chosen;
+  }
+
+  function stopTimers() {
+    if (typeTimer) clearInterval(typeTimer);
+    if (deadlineTimer) clearTimeout(deadlineTimer);
+    if (rafId) cancelAnimationFrame(rafId);
+    typeTimer = null;
+    deadlineTimer = null;
+    rafId = null;
+  }
+
+  function nextTurn() {
+    stopTimers();
+    currentQ = pickNextQuestion();
+    dialogueText.textContent = "";
+    timerFill.style.transform = "scaleX(1)";
+    timerFill.classList.remove("low");
+    btnNormal.disabled = false;
+    btnCountry.disabled = false;
+
+    phase = "typing";
+    speakerSvg.classList.add("talking");
+    speakerSvg.classList.remove("urgent");
+
+    let idx = 0;
+    const text = currentQ.text;
+    // 早口で1文字ずつ（約36ms間隔）
+    typeTimer = setInterval(() => {
+      idx++;
+      dialogueText.textContent = text.slice(0, idx);
+      if (idx >= text.length) {
+        clearInterval(typeTimer);
+        typeTimer = null;
+        startCountdown();
+      }
+    }, 36);
+  }
+
+  function startCountdown() {
+    phase = "waiting";
+    speakerSvg.classList.remove("talking");
+    speakerSvg.classList.add("urgent");
+    waitStart = performance.now();
+
+    function updateBar() {
+      if (phase !== "waiting") return;
+      const elapsed = performance.now() - waitStart;
+      const remain = Math.max(0, 1 - elapsed / TIME_LIMIT);
+      timerFill.style.transform = `scaleX(${remain})`;
+      if (remain < 0.35) timerFill.classList.add("low");
+      if (elapsed < TIME_LIMIT) {
+        rafId = requestAnimationFrame(updateBar);
+      }
+    }
+    rafId = requestAnimationFrame(updateBar);
+
+    deadlineTimer = setTimeout(() => {
+      gameOver("時間切れ！", `「${currentQ.text}」に2秒以内にツッコめなかった…`);
+    }, TIME_LIMIT);
+  }
+
+  function handleAnswer(selected) {
+    if (phase !== "typing" && phase !== "waiting") return;
+
+    playVoice(selected);
+    stopTimers();
+    speakerSvg.classList.remove("talking", "urgent");
+
+    if (selected === currentQ.type) {
+      // 正解！
+      score++;
+      scoreDisplay.textContent = `連続 ${score}`;
+      if (selected === "country") {
+        normalStreak = 0;
+        triggerShake(true);
+        triggerFlash();
+      } else {
+        normalStreak++;
+        triggerShake(false);
+      }
+      // すぐ次の早口へ
+      btnNormal.disabled = true;
+      btnCountry.disabled = true;
+      setTimeout(() => {
+        if (phase !== "over") nextTurn();
+      }, 260);
+    } else {
+      // 不正解
+      triggerShake(true);
+      triggerFlash();
+      if (currentQ.type === "country") {
+        gameOver(
+          "いや、アゼルバイジャンやろ",
+          `「${currentQ.text}」に「当たり前やん！」と答えてしまった。`
+        );
+      } else {
+        gameOver(
+          "そこは当たり前やん！やろ",
+          `「${currentQ.text}」に急にアゼルバイジャンをぶち込んでしまった。`
+        );
+      }
+    }
+  }
+
+  function gameOver(reason, detail) {
+    phase = "over";
+    stopTimers();
+    speakerSvg.classList.remove("talking", "urgent");
+    btnNormal.disabled = true;
+    btnCountry.disabled = true;
+
+    overReason.textContent = reason;
+    overDetail.innerHTML = `${detail}<br>記録：<b>${score}問連続</b>`;
+    overOverlay.classList.remove("hidden");
+  }
+
+  async function startGame() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+      await Promise.all([
+        loadAudio("normal", "jp1.mp3"),
+        loadAudio("country", "jp2.mp3")
+      ]);
+    } else if (audioCtx.state === "suspended") {
+      await audioCtx.resume();
+    }
+
+    score = 0;
+    normalStreak = 0;
+    scoreDisplay.textContent = "連続 0";
+    startOverlay.classList.add("hidden");
+    overOverlay.classList.add("hidden");
+    nextTurn();
+  }
+
+  btnNormal.addEventListener("click", () => handleAnswer("normal"));
+  btnCountry.addEventListener("click", () => handleAnswer("country"));
+  document.getElementById("startBtn").addEventListener("click", startGame);
+  document.getElementById("retryBtn").addEventListener("click", startGame);
+
+  document.getElementById("shareBtn").addEventListener("click", () => {
+    const text = `「当たり前やん！ vs アゼルバイジャン！」で${score}問連続クリア！\n${overReason.textContent}`;
+    const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
+    window.open(url, "_blank");
+  });
+})();
+</script>
+</body>
+</html>
