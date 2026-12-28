@@ -39,7 +39,6 @@
     margin: 0 auto;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
     background: radial-gradient(circle at 50% 35%, #fffdf8 0%, #eae4d6 100%);
     overflow: hidden;
   }
@@ -100,15 +99,15 @@
     font-size: 16px;
   }
 
-  /* ステージ（シルエット＋セリフ） */
+  /* ステージ（シルエット＋セリフ＋すぐ下にボタン） */
   #stage {
     position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
-    padding-top: 8px;
+    justify-content: center;
+    padding: 0 0 max(16px, env(safe-area-inset-bottom));
   }
 
   #speakerWrap {
@@ -234,12 +233,13 @@
     background: var(--danger);
   }
 
-  /* 下部ボタンエリア */
+  /* セリフすぐ下のボタンエリア */
   #controls {
+    width: calc(100% - 28px);
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
-    padding: 12px 14px max(20px, env(safe-area-inset-bottom));
+    margin-top: 14px;
     z-index: 5;
   }
 
@@ -405,12 +405,12 @@
         <div id="timerFill"></div>
       </div>
     </section>
-  </main>
 
-  <footer id="controls">
-    <button id="btnNormal" class="choice-btn" disabled>当たり前やん！</button>
-    <button id="btnCountry" class="choice-btn" disabled>アゼルバイジャン！</button>
-  </footer>
+    <div id="controls">
+      <button id="btnNormal" class="choice-btn" disabled>当たり前やん！</button>
+      <button id="btnCountry" class="choice-btn" disabled>アゼルバイジャン！</button>
+    </div>
+  </main>
 
   <!-- タイトル画面 -->
   <div id="startOverlay" class="overlay">
@@ -468,7 +468,7 @@
     let startOffset = 0;
     for (let i = 0; i < channelData.length; i++) {
       if (Math.abs(channelData[i]) > threshold) {
-        startOffset = Math.max(0, i - 160); // ほんの少しだけ手前を残してブツ切り防止
+        startOffset = Math.max(0, i - 160);
         break;
       }
     }
@@ -509,7 +509,6 @@
       const src = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
       src.buffer = buf;
-      // 少しだけピッチ＆速度を揺らして毎回のツッコミに変化をつける
       src.playbackRate.value = type === "country"
         ? 1.0 + (Math.random() * 0.05)
         : 0.97 + (Math.random() * 0.09);
@@ -518,7 +517,6 @@
       gain.connect(audioCtx.destination);
       src.start(0);
     } else {
-      // ファイル未配置時のフォールバック音
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type === "country" ? "sawtooth" : "triangle";
@@ -549,7 +547,7 @@
   let score = 0;
   let normalStreak = 0;
   let currentQ = null;
-  let phase = "idle"; // idle | typing | waiting | over
+  let phase = "idle";
   let typeTimer = null;
   let deadlineTimer = null;
   let rafId = null;
@@ -569,15 +567,13 @@
   }
 
   function pickNextQuestion() {
-    // 最初の2問は必ず「当たり前やん！」でリズムを作る
     let wantType = "normal";
     if (score >= 2) {
       const chance = Math.min(0.45, 0.14 + normalStreak * 0.08);
       if (Math.random() < chance) wantType = "country";
     }
     const pool = QUESTIONS.filter(q => q.type === wantType);
-    const chosen = pool[Math.floor(Math.random() * pool.length)];
-    return chosen;
+    return pool[Math.floor(Math.random() * pool.length)];
   }
 
   function stopTimers() {
@@ -604,7 +600,6 @@
 
     let idx = 0;
     const text = currentQ.text;
-    // 早口で1文字ずつ（約36ms間隔）
     typeTimer = setInterval(() => {
       idx++;
       dialogueText.textContent = text.slice(0, idx);
@@ -647,7 +642,6 @@
     speakerSvg.classList.remove("talking", "urgent");
 
     if (selected === currentQ.type) {
-      // 正解！
       score++;
       scoreDisplay.textContent = `連続 ${score}`;
       if (selected === "country") {
@@ -658,14 +652,12 @@
         normalStreak++;
         triggerShake(false);
       }
-      // すぐ次の早口へ
       btnNormal.disabled = true;
       btnCountry.disabled = true;
       setTimeout(() => {
         if (phase !== "over") nextTurn();
       }, 260);
     } else {
-      // 不正解
       triggerShake(true);
       triggerFlash();
       if (currentQ.type === "country") {
