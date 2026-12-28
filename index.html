@@ -17,6 +17,7 @@
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
+    touch-action: manipulation;
   }
 
   html, body {
@@ -83,19 +84,46 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     padding: 12px 16px 4px;
     font-weight: 800;
-    font-size: 14px;
+    font-size: 13px;
     letter-spacing: 0.04em;
-    z-index: 5;
+    z-index: 25;
   }
   .badge {
     background: rgba(26, 26, 26, 0.08);
     padding: 5px 11px;
     border-radius: 999px;
+    white-space: nowrap;
   }
   #scoreDisplay {
-    font-size: 16px;
+    font-size: 15px;
+  }
+
+  .lang-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(26, 26, 26, 0.08);
+    padding: 3px;
+    border-radius: 999px;
+  }
+  .lang-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1;
+  }
+  .lang-btn.active {
+    background: var(--ink);
+    color: #fff;
   }
 
   /* ステージ（シルエット＋セリフ＋すぐ下にボタン） */
@@ -232,17 +260,51 @@
     background: var(--danger);
   }
 
-  /* セリフすぐ下のボタンエリア */
+  /* セリフすぐ下のボタンエリア（orderで左右入れ替え） */
   #controls {
+    position: relative;
     width: calc(100% - 28px);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
     gap: 12px;
     margin-top: 14px;
     z-index: 5;
   }
 
+  #swapNotice {
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.8);
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s, transform 0.18s;
+    white-space: nowrap;
+  }
+  #swapNotice.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  .btn-slot {
+    flex: 1 1 0;
+    min-width: 0;
+    transition: order 0.12s;
+  }
+  .btn-slot.swapped {
+    order: 2;
+  }
+  .btn-slot:not(.swapped) {
+    order: 1;
+  }
+
   .choice-btn {
+    width: 100%;
     appearance: none;
     border: 3px solid var(--ink);
     border-radius: 18px;
@@ -257,12 +319,37 @@
     align-items: center;
     justify-content: center;
     gap: 4px;
+    will-change: transform;
   }
+  .choice-btn.annoying-normal {
+    animation: wiggleNormal 1.15s infinite ease-in-out;
+  }
+  .choice-btn.annoying-country {
+    animation: wiggleCountry 0.92s infinite ease-in-out;
+  }
+
+  @keyframes wiggleNormal {
+    0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+    25%  { transform: translate(-1.5px, -1px) rotate(-1.2deg) scale(1.03); }
+    50%  { transform: translate(1.5px, 1px) rotate(1.1deg) scale(0.97); }
+    75%  { transform: translate(-1px, 1.5px) rotate(-0.8deg) scale(1.02); }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  }
+  @keyframes wiggleCountry {
+    0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
+    20%  { transform: translate(2px, -1.5px) rotate(1.8deg) scale(1.06); }
+    50%  { transform: translate(-2px, 1.5px) rotate(-2deg) scale(0.95); }
+    80%  { transform: translate(1.5px, 1px) rotate(1.2deg) scale(1.04); }
+    100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  }
+
   .choice-btn:active:not(:disabled) {
-    transform: translateY(4px);
+    animation: none;
+    transform: translateY(4px) scale(0.98);
     box-shadow: 0 1px 0 var(--ink);
   }
   .choice-btn:disabled {
+    animation: none;
     opacity: 0.45;
     cursor: not-allowed;
   }
@@ -285,7 +372,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 28px 22px;
+    padding: 58px 22px 28px;
     text-align: center;
     z-index: 20;
   }
@@ -335,10 +422,11 @@
     box-shadow: 0 5px 0 var(--ink);
   }
   .result-reason {
-    font-size: 22px;
+    font-size: clamp(17px, 4.6vw, 22px);
     font-weight: 900;
     color: var(--danger);
-    margin: 0 0 8px;
+    margin: 0 0 10px;
+    line-height: 1.45;
   }
   .result-detail {
     font-size: 15px;
@@ -364,6 +452,13 @@
     color: #666;
     font-weight: 700;
   }
+  .lang-note {
+    margin-top: 8px;
+    min-height: 1.4em;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 800;
+  }
 </style>
 </head>
 <body>
@@ -371,7 +466,13 @@
 <div id="app">
   <header>
     <div class="badge" id="scoreDisplay">連続 0</div>
-    <div class="badge" id="statusBadge">音あり推奨</div>
+    <div class="lang-group" aria-label="言語選択">
+      <button type="button" class="lang-btn active" data-lang="ja">日本語</button>
+      <button type="button" class="lang-btn" data-lang="zh">中文</button>
+      <button type="button" class="lang-btn" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+      <button type="button" class="lang-btn" data-lang="es">ES</button>
+    </div>
   </header>
 
   <main id="stage">
@@ -401,8 +502,13 @@
     </section>
 
     <div id="controls">
-      <button id="btnNormal" class="choice-btn" disabled>当たり前やん！</button>
-      <button id="btnCountry" class="choice-btn" disabled>アゼルバイジャン！</button>
+      <div id="swapNotice">⇄ 入れ替わり</div>
+      <div class="btn-slot" id="slotNormal">
+        <button id="btnNormal" class="choice-btn annoying-normal" disabled>当たり前やん！</button>
+      </div>
+      <div class="btn-slot swapped" id="slotCountry">
+        <button id="btnCountry" class="choice-btn annoying-country" disabled>アゼルバイジャン！</button>
+      </div>
     </div>
   </main>
 
@@ -414,11 +520,12 @@
     </p>
     <button id="startBtn" class="primary-btn">スタート</button>
     <div class="sound-note">🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生</div>
+    <div class="lang-note" id="langNote"></div>
   </div>
 
   <div id="overOverlay" class="overlay hidden">
     <div class="result-box">
-      <p class="result-reason" id="overReason">いや、アゼルバイジャンやろ</p>
+      <p class="result-reason" id="overReason">そこはアゼルバイジャンやろ！</p>
       <p class="result-detail" id="overDetail"></p>
     </div>
     <button id="retryBtn" class="primary-btn">もう一回</button>
@@ -459,28 +566,38 @@
     { text: "1足す1は、だいたい2になる", type: "normal" },
     { text: "人間、ずっと走ってたら疲れる", type: "normal" },
 
-    // アゼルバイジャン！（country / ？なし・シレッと）
-    { text: "首都がバクーなのは周知の事実やな", type: "country" },
-    { text: "カスピ海の西側にあるのは当然そうやろ", type: "country" },
-    { text: "ジョージアの南東にあるのも常識の範疇", type: "country" },
-    { text: "国旗に三日月と星があるのも基本やで", type: "country" },
-    { text: "通貨がマナトなのも、まあそうなるわな", type: "country" },
-    { text: "コーカサス地方の定番といえばこれや", type: "country" },
-    { text: "昨日カバンに入れといたやつ、あれや", type: "country" },
-    { text: "今日のお弁当の隅っこに入ってたやつ", type: "country" },
-    { text: "昨日の夜、冷蔵庫開けて最初に目合ったやつ", type: "country" },
-    { text: "靴の隙間から出てきた小石みたいなやつ", type: "country" },
-    { text: "おかんがタッパーに入れて冷凍してたやつ", type: "country" },
-    { text: "ランドセルの底で化石になってたプリント", type: "country" },
-    { text: "洗濯機から一緒に出てきた見覚えのないやつ", type: "country" },
-    { text: "さっき道端で3回すれ違ったあいつや", type: "country" },
-    { text: "夏休みの最後に残ってた自由研究の題名", type: "country" },
-    { text: "この流れで出てくるのはもう決まっとる", type: "country" },
-    { text: "右の赤いボタン押すのも自然な流れや", type: "country" },
-    { text: "さっきから頭の中で鳴り響いてる単語", type: "country" },
-    { text: "次のテストに絶対出るやつ、これな", type: "country" },
-    { text: "人間が生きていく上で欠かせない国名", type: "country" }
+    // アゼルバイジャン！（fact: 明確にアゼルバイジャン）
+    { text: "首都がバクーなのは周知の事実やな", type: "country", kind: "fact" },
+    { text: "カスピ海の西側にあるのは当然そうやろ", type: "country", kind: "fact" },
+    { text: "ジョージアの南東にあるのも常識の範疇", type: "country", kind: "fact" },
+    { text: "国旗に三日月と星があるのも基本やで", type: "country", kind: "fact" },
+    { text: "通貨がマナトなのも、まあそうなるわな", type: "country", kind: "fact" },
+    { text: "コーカサス地方の定番といえばこれや", type: "country", kind: "fact" },
+
+    // アゼルバイジャン！（absurd: 理不尽・消去法）
+    { text: "昨日カバンに入れといたやつ、あれや", type: "country", kind: "absurd" },
+    { text: "今日のお弁当の隅っこに入ってたやつ", type: "country", kind: "absurd" },
+    { text: "昨日の夜、冷蔵庫開けて最初に目合ったやつ", type: "country", kind: "absurd" },
+    { text: "靴の隙間から出てきた小石みたいなやつ", type: "country", kind: "absurd" },
+    { text: "おかんがタッパーに入れて冷凍してたやつ", type: "country", kind: "absurd" },
+    { text: "ランドセルの底で化石になってたプリント", type: "country", kind: "absurd" },
+    { text: "洗濯機から一緒に出てきた見覚えのないやつ", type: "country", kind: "absurd" },
+    { text: "さっき道端で3回すれ違ったあいつや", type: "country", kind: "absurd" },
+    { text: "夏休みの最後に残ってた自由研究の題名", type: "country", kind: "absurd" },
+    { text: "この流れで出てくるのはもう決まっとる", type: "country", kind: "absurd" },
+    { text: "右の赤いボタン押すのも自然な流れや", type: "country", kind: "absurd" },
+    { text: "さっきから頭の中で鳴り響いてる単語", type: "country", kind: "absurd" },
+    { text: "次のテストに絶対出るやつ、これな", type: "country", kind: "absurd" },
+    { text: "人間が生きていく上で欠かせない国名", type: "country", kind: "absurd" }
   ];
+
+  const LANG_LABELS = {
+    ja: "日本語",
+    zh: "中文",
+    en: "EN",
+    ko: "한국어",
+    es: "ES"
+  };
 
   // ===== 音声エンジン（Web Audio API + 頭無音トリミング） =====
   let audioCtx = null;
@@ -560,16 +677,25 @@
   const dialogueText = document.getElementById("dialogueText");
   const timerFill = document.getElementById("timerFill");
   const scoreDisplay = document.getElementById("scoreDisplay");
+  const slotNormal = document.getElementById("slotNormal");
+  const slotCountry = document.getElementById("slotCountry");
+  const swapNotice = document.getElementById("swapNotice");
   const btnNormal = document.getElementById("btnNormal");
   const btnCountry = document.getElementById("btnCountry");
   const startOverlay = document.getElementById("startOverlay");
   const overOverlay = document.getElementById("overOverlay");
   const overReason = document.getElementById("overReason");
   const overDetail = document.getElementById("overDetail");
+  const langNote = document.getElementById("langNote");
+  const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
 
+  let selectedLang = "ja";
   let score = 0;
   let normalStreak = 0;
   let lastText = "";
+  let isSwapped = false;
+  let swapNoticeTimer = null;
+  let langNoteTimer = null;
   let currentQ = null;
   let phase = "idle";
   let typeTimer = null;
@@ -583,6 +709,47 @@
   }
   function getTypeInterval() {
     return Math.max(16, 36 - score * 0.9);
+  }
+
+  function setLanguage(lang) {
+    selectedLang = lang;
+    langButtons.forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.lang === lang);
+    });
+    if (langNoteTimer) clearTimeout(langNoteTimer);
+    if (lang === "ja") {
+      langNote.textContent = "";
+    } else {
+      langNote.textContent = `${LANG_LABELS[lang]} は準備中（現在は日本語でプレイ）`;
+      langNoteTimer = setTimeout(() => {
+        langNote.textContent = "";
+      }, 2200);
+    }
+  }
+
+  function applyButtonOrder(swapped, showBadge = false) {
+    isSwapped = swapped;
+    slotNormal.classList.toggle("swapped", swapped);
+    slotCountry.classList.toggle("swapped", !swapped);
+
+    if (showBadge) {
+      swapNotice.classList.add("show");
+      if (swapNoticeTimer) clearTimeout(swapNoticeTimer);
+      swapNoticeTimer = setTimeout(() => {
+        swapNotice.classList.remove("show");
+      }, 650);
+    }
+  }
+
+  function maybeSwapButtons() {
+    if (score < 20) {
+      applyButtonOrder(false, false);
+      return;
+    }
+    const swapProb = Math.min(0.45, 0.22 + (score - 20) * 0.015);
+    if (Math.random() < swapProb) {
+      applyButtonOrder(!isSwapped, true);
+    }
   }
 
   function triggerShake(strong = false) {
@@ -621,6 +788,7 @@
 
   function nextTurn() {
     stopTimers();
+    maybeSwapButtons();
     currentQ = pickNextQuestion();
     dialogueText.textContent = "";
     timerFill.style.transform = "scaleX(1)";
@@ -697,8 +865,11 @@
       triggerShake(true);
       triggerFlash();
       if (currentQ.type === "country") {
+        const reason = currentQ.kind === "fact"
+          ? "そこはアゼルバイジャンやろ！"
+          : "ここはアゼルバイジャンじゃないかもしれんけど決して当たり前ではないから今ある手段としてアゼルバイジャンを選ばなあかんやろ！";
         gameOver(
-          "いや、アゼルバイジャンやろ",
+          reason,
           `「${currentQ.text}」に「当たり前やん！」と答えてしまった。`
         );
       } else {
@@ -737,12 +908,18 @@
     score = 0;
     normalStreak = 0;
     lastText = "";
+    langNote.textContent = "";
+    applyButtonOrder(false, false);
+    swapNotice.classList.remove("show");
     scoreDisplay.textContent = "連続 0";
     startOverlay.classList.add("hidden");
     overOverlay.classList.add("hidden");
     nextTurn();
   }
 
+  langButtons.forEach(btn => {
+    btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+  });
   btnNormal.addEventListener("click", () => handleAnswer("normal"));
   btnCountry.addEventListener("click", () => handleAnswer("country"));
   document.getElementById("startBtn").addEventListener("click", startGame);
