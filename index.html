@@ -692,6 +692,54 @@
         { text: "昨晚在梦里一直追着我的那个", type: "country", kind: "absurd" },
         { text: "这个气氛下就该喊出来的词", type: "country", kind: "absurd" }
       ]
+    },
+    en: {
+      htmlLang: "en",
+      normalLabel: "No way!",
+      specialLabel: "Norway!",
+      audioNormal: "en1.mp3",
+      audioSpecial: "en2.mp3",
+      soundNote: "🔊 Auto-trims leading silence in en1.mp3 / en2.mp3",
+      titleSub: "That silhouette is gonna hit you with deadpan lines.<br>Talk back within 3s of the first word!",
+      startBtn: "START",
+      retryBtn: "AGAIN",
+      shareBtn: "Post to X",
+      scorePrefix: "Streak ",
+      swapText: "⇄ SWAPPED",
+      overNormal: "That's a straight-up No way!",
+      overFact: "That's clearly Norway!",
+      overAbsurd: "Maybe not Norway, maybe not No way either—either way, Norway is the only play right now!",
+      timeoutTitle: "TIME UP!",
+      timeoutDetail: (q) => `Too slow on "${q}"…`,
+      wrongNormalDetail: (q) => `You randomly yelled "Norway!" at "${q}".`,
+      wrongSpecialDetail: (q) => `You hit "No way!" on "${q}".`,
+      recordLine: (s) => `Best run: <b>${s} in a row</b>`,
+      shareText: (s, r) => `Cleared ${s} in a row on TUKKOMI!\n${r}`,
+      questions: [
+        // No way!（normal）
+        { text: "A single slice of bread just fell butter-side down", type: "normal" },
+        { text: "The Wi-Fi died right as the boss hit 1 HP", type: "normal" },
+        { text: "My alarm went off on a Saturday by accident", type: "normal" },
+        { text: "I finally remembered the password and locked the account", type: "normal" },
+        { text: "The bus pulled away while I was five steps out", type: "normal" },
+        { text: "Rain started the exact second I unfolded the laundry", type: "normal" },
+        { text: "The printer jammed on the very last page", type: "normal" },
+        { text: "Both socks vanished in the exact same wash", type: "normal" },
+
+        // Norway!（fact）
+        { text: "Oslo is the capital and that's just basic", type: "country", kind: "fact" },
+        { text: "The fjords on the west coast are practically standard", type: "country", kind: "fact" },
+        { text: "Being west of Sweden is obviously the default", type: "country", kind: "fact" },
+        { text: "The Nordic cross flag is just common sense", type: "country", kind: "fact" },
+
+        // Norway!（absurd）
+        { text: "Whatever was rolling around at the bottom of my bag", type: "country", kind: "absurd" },
+        { text: "The mystery pebble that fell out of my sneaker", type: "country", kind: "absurd" },
+        { text: "The answer you put when you have no clue", type: "country", kind: "absurd" },
+        { text: "The red button on the right is calling your name", type: "country", kind: "absurd" },
+        { text: "That thing frozen solid in the back of the fridge", type: "country", kind: "absurd" },
+        { text: "The exact word echoing in your head right now", type: "country", kind: "absurd" }
+      ]
     }
   };
 
@@ -857,7 +905,7 @@
     if (langNoteTimer) clearTimeout(langNoteTimer);
 
     if (!LOCALES[lang]) {
-      langNote.textContent = `${LANG_LABELS[lang]} は準備中（現在は日本語・中文がプレイ可）`;
+      langNote.textContent = `${LANG_LABELS[lang]} は準備中（現在は日本語・中文・ENがプレイ可）`;
       langNoteTimer = setTimeout(() => {
         langNote.textContent = "";
       }, 2200);
