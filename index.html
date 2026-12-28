@@ -27,7 +27,7 @@
     height: 100%;
     background: var(--bg);
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang SC", "Microsoft YaHei", "Yu Gothic", sans-serif;
     overflow: hidden;
   }
 
@@ -526,12 +526,12 @@
 
   <div id="startOverlay" class="overlay">
     <h1 class="title-main">TUKKOMI</h1>
-    <p class="title-sub">
+    <p class="title-sub" id="titleSub">
       黒いやつがシレッと早口でしゃべります。<br>
       話し始めから3秒以内にツッコめ！
     </p>
     <button id="startBtn" class="primary-btn">スタート</button>
-    <div class="sound-note">🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生</div>
+    <div class="sound-note" id="soundNote">🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生</div>
     <div class="lang-note" id="langNote"></div>
   </div>
 
@@ -547,61 +547,153 @@
 
 <script>
 (() => {
-  const QUESTIONS = [
-    // 当たり前やん！（normal）
-    { text: "水に濡れたら、そら濡れるわな", type: "normal" },
-    { text: "朝になったら太陽が昇ってくる", type: "normal" },
-    { text: "冬はだいたい夏より寒い", type: "normal" },
-    { text: "お腹すいたらご飯食べたくなる", type: "normal" },
-    { text: "氷は放っておいたら水になる", type: "normal" },
-    { text: "火に近づきすぎたら普通に熱い", type: "normal" },
-    { text: "雨の日に傘ささんかったら濡れる", type: "normal" },
-    { text: "夜はだいたい昼より暗い", type: "normal" },
-    { text: "息止め続けたら普通に苦しい", type: "normal" },
-    { text: "重力あるから物落としたら下に落ちる", type: "normal" },
-    { text: "目閉じたら前見えへんくなる", type: "normal" },
-    { text: "風めっちゃ吹いたら洗濯物飛ぶ", type: "normal" },
-    { text: "靴下は基本、左右セットで履く", type: "normal" },
-    { text: "スマホの充電、0%やったら電源落ちる", type: "normal" },
-    { text: "昨日寝てなかったら今日は眠い", type: "normal" },
-    { text: "財布にお金入ってなかったら買われへん", type: "normal" },
-    { text: "赤信号のときは止まったほうがいい", type: "normal" },
-    { text: "コンビニのレジ袋、今は有料やで", type: "normal" },
-    { text: "歯磨かずに寝たら朝口くさい", type: "normal" },
-    { text: "熱いスープ勢いよく飲んだら舌ヤケドする", type: "normal" },
-    { text: "エレベーターは閉ボタン押したら早く閉まる", type: "normal" },
-    { text: "お風呂入ったあとは体が濡れてる", type: "normal" },
-    { text: "カレンダー、12月の次は1月やからな", type: "normal" },
-    { text: "日曜日が終わったらだいたい月曜日や", type: "normal" },
-    { text: "充電ケーブル差さんかったら充電増えへん", type: "normal" },
-    { text: "カレー食べたあとのスプーン、黄色くなる", type: "normal" },
-    { text: "1足す1は、だいたい2になる", type: "normal" },
-    { text: "人間、ずっと走ってたら疲れる", type: "normal" },
+  const LOCALES = {
+    ja: {
+      htmlLang: "ja",
+      normalLabel: "当たり前やん！",
+      specialLabel: "アゼルバイジャン！",
+      audioNormal: "jp1.mp3",
+      audioSpecial: "jp2.mp3",
+      soundNote: "🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生",
+      titleSub: "黒いやつがシレッと早口でしゃべります。<br>話し始めから3秒以内にツッコめ！",
+      startBtn: "スタート",
+      retryBtn: "もう一回",
+      shareBtn: "Xで結果をポスト",
+      scorePrefix: "連続 ",
+      swapText: "⇄ 入れ替わり",
+      overNormal: "そこは当たり前やん！やろ",
+      overFact: "そこはアゼルバイジャンやろ！",
+      overAbsurd: "ここはアゼルバイジャンじゃないかもしれんけど決して当たり前ではないから今ある手段としてアゼルバイジャンを選ばなあかんやろ！",
+      timeoutTitle: "時間切れ！",
+      timeoutDetail: (q) => `「${q}」に間に合わんかった…`,
+      wrongNormalDetail: (q) => `「${q}」に急にアゼルバイジャンをぶち込んでしまった。`,
+      wrongSpecialDetail: (q) => `「${q}」に「当たり前やん！」と答えてしまった。`,
+      recordLine: (s) => `記録：<b>${s}問連続</b>`,
+      shareText: (s, r) => `TUKKOMIで${s}問連続クリア！\n${r}`,
+      questions: [
+        // 当たり前やん！（normal）
+        { text: "水に濡れたら、そら濡れるわな", type: "normal" },
+        { text: "朝になったら太陽が昇ってくる", type: "normal" },
+        { text: "冬はだいたい夏より寒い", type: "normal" },
+        { text: "お腹すいたらご飯食べたくなる", type: "normal" },
+        { text: "氷は放っておいたら水になる", type: "normal" },
+        { text: "火に近づきすぎたら普通に熱い", type: "normal" },
+        { text: "雨の日に傘ささんかったら濡れる", type: "normal" },
+        { text: "夜はだいたい昼より暗い", type: "normal" },
+        { text: "息止め続けたら普通に苦しい", type: "normal" },
+        { text: "重力あるから物落としたら下に落ちる", type: "normal" },
+        { text: "目閉じたら前見えへんくなる", type: "normal" },
+        { text: "風めっちゃ吹いたら洗濯物飛ぶ", type: "normal" },
+        { text: "靴下は基本、左右セットで履く", type: "normal" },
+        { text: "スマホの充電、0%やったら電源落ちる", type: "normal" },
+        { text: "昨日寝てなかったら今日は眠い", type: "normal" },
+        { text: "財布にお金入ってなかったら買われへん", type: "normal" },
+        { text: "赤信号のときは止まったほうがいい", type: "normal" },
+        { text: "コンビニのレジ袋、今は有料やで", type: "normal" },
+        { text: "歯磨かずに寝たら朝口くさい", type: "normal" },
+        { text: "熱いスープ勢いよく飲んだら舌ヤケドする", type: "normal" },
+        { text: "エレベーターは閉ボタン押したら早く閉まる", type: "normal" },
+        { text: "お風呂入ったあとは体が濡れてる", type: "normal" },
+        { text: "カレンダー、12月の次は1月やからな", type: "normal" },
+        { text: "日曜日が終わったらだいたい月曜日や", type: "normal" },
+        { text: "充電ケーブル差さんかったら充電増えへん", type: "normal" },
+        { text: "カレー食べたあとのスプーン、黄色くなる", type: "normal" },
+        { text: "1足す1は、だいたい2になる", type: "normal" },
+        { text: "人間、ずっと走ってたら疲れる", type: "normal" },
 
-    // アゼルバイジャン！（fact: 明確にアゼルバイジャン）
-    { text: "首都がバクーなのは周知の事実やな", type: "country", kind: "fact" },
-    { text: "カスピ海の西側にあるのは当然そうやろ", type: "country", kind: "fact" },
-    { text: "ジョージアの南東にあるのも常識の範疇", type: "country", kind: "fact" },
-    { text: "国旗に三日月と星があるのも基本やで", type: "country", kind: "fact" },
-    { text: "通貨がマナトなのも、まあそうなるわな", type: "country", kind: "fact" },
-    { text: "コーカサス地方の定番といえばこれや", type: "country", kind: "fact" },
+        // アゼルバイジャン！（fact）
+        { text: "首都がバクーなのは周知の事実やな", type: "country", kind: "fact" },
+        { text: "カスピ海の西側にあるのは当然そうやろ", type: "country", kind: "fact" },
+        { text: "ジョージアの南東にあるのも常識の範疇", type: "country", kind: "fact" },
+        { text: "国旗に三日月と星があるのも基本やで", type: "country", kind: "fact" },
+        { text: "通貨がマナトなのも、まあそうなるわな", type: "country", kind: "fact" },
+        { text: "コーカサス地方の定番といえばこれや", type: "country", kind: "fact" },
 
-    // アゼルバイジャン！（absurd: 理不尽・消去法）
-    { text: "昨日カバンに入れといたやつ、あれや", type: "country", kind: "absurd" },
-    { text: "今日のお弁当の隅っこに入ってたやつ", type: "country", kind: "absurd" },
-    { text: "昨日の夜、冷蔵庫開けて最初に目合ったやつ", type: "country", kind: "absurd" },
-    { text: "靴の隙間から出てきた小石みたいなやつ", type: "country", kind: "absurd" },
-    { text: "おかんがタッパーに入れて冷凍してたやつ", type: "country", kind: "absurd" },
-    { text: "ランドセルの底で化石になってたプリント", type: "country", kind: "absurd" },
-    { text: "洗濯機から一緒に出てきた見覚えのないやつ", type: "country", kind: "absurd" },
-    { text: "さっき道端で3回すれ違ったあいつや", type: "country", kind: "absurd" },
-    { text: "夏休みの最後に残ってた自由研究の題名", type: "country", kind: "absurd" },
-    { text: "この流れで出てくるのはもう決まっとる", type: "country", kind: "absurd" },
-    { text: "右の赤いボタン押すのも自然な流れや", type: "country", kind: "absurd" },
-    { text: "さっきから頭の中で鳴り響いてる単語", type: "country", kind: "absurd" },
-    { text: "次のテストに絶対出るやつ、これな", type: "country", kind: "absurd" },
-    { text: "人間が生きていく上で欠かせない国名", type: "country", kind: "absurd" }
-  ];
+        // アゼルバイジャン！（absurd）
+        { text: "昨日カバンに入れといたやつ、あれや", type: "country", kind: "absurd" },
+        { text: "今日のお弁当の隅っこに入ってたやつ", type: "country", kind: "absurd" },
+        { text: "昨日の夜、冷蔵庫開けて最初に目合ったやつ", type: "country", kind: "absurd" },
+        { text: "靴の隙間から出てきた小石みたいなやつ", type: "country", kind: "absurd" },
+        { text: "おかんがタッパーに入れて冷凍してたやつ", type: "country", kind: "absurd" },
+        { text: "ランドセルの底で化石になってたプリント", type: "country", kind: "absurd" },
+        { text: "洗濯機から一緒に出てきた見覚えのないやつ", type: "country", kind: "absurd" },
+        { text: "さっき道端で3回すれ違ったあいつや", type: "country", kind: "absurd" },
+        { text: "夏休みの最後に残ってた自由研究の題名", type: "country", kind: "absurd" },
+        { text: "この流れで出てくるのはもう決まっとる", type: "country", kind: "absurd" },
+        { text: "右の赤いボタン押すのも自然な流れや", type: "country", kind: "absurd" },
+        { text: "さっきから頭の中で鳴り響いてる単語", type: "country", kind: "absurd" },
+        { text: "次のテストに絶対出るやつ、これな", type: "country", kind: "absurd" },
+        { text: "人間が生きていく上で欠かせない国名", type: "country", kind: "absurd" }
+      ]
+    },
+    zh: {
+      htmlLang: "zh-CN",
+      normalLabel: "废话！",
+      specialLabel: "肥皂！",
+      audioNormal: "zh1.mp3",
+      audioSpecial: "zh2.mp3",
+      soundNote: "🔊 自动裁剪 zh1.mp3 / zh2.mp3 开头静音并播放",
+      titleSub: "黑影人会一本正经地飞快吐槽。<br>从开口起3秒内赶紧吐槽！",
+      startBtn: "开始",
+      retryBtn: "再来一次",
+      shareBtn: "分享到 X",
+      scorePrefix: "连击 ",
+      swapText: "⇄ 换位",
+      overNormal: "这明明是废话吧！",
+      overFact: "那里明明是肥皂吧！",
+      overAbsurd: "这不一定就是肥皂，但也绝对不是废话，眼下只能选肥皂了吧！",
+      timeoutTitle: "超时！",
+      timeoutDetail: (q) => `没能在规定时间内吐槽「${q}」…`,
+      wrongNormalDetail: (q) => `对着「${q}」突然甩了一句肥皂。`,
+      wrongSpecialDetail: (q) => `对着「${q}」居然回答了废话！`,
+      recordLine: (s) => `记录：<b>连续 ${s} 题</b>`,
+      shareText: (s, r) => `我在 TUKKOMI 连续通关了 ${s} 题！\n${r}`,
+      questions: [
+        // 废话！（normal）
+        { text: "被水淋湿了肯定会湿啊", type: "normal" },
+        { text: "到了早上太阳就会升起来", type: "normal" },
+        { text: "冬天一般都比夏天冷", type: "normal" },
+        { text: "肚子饿了就会想吃饭", type: "normal" },
+        { text: "冰放着不管就会变成水", type: "normal" },
+        { text: "离火太近当然会觉得烫", type: "normal" },
+        { text: "下雨天不打伞肯定会淋湿", type: "normal" },
+        { text: "晚上一般都比白天黑", type: "normal" },
+        { text: "一直憋气当然会难受", type: "normal" },
+        { text: "闭上眼睛就看不见前面了", type: "normal" },
+        { text: "手机没电了就会自动关机", type: "normal" },
+        { text: "没带钱的话就买不了东西", type: "normal" },
+        { text: "红灯的时候最好停下来", type: "normal" },
+        { text: "不刷牙就睡早上嘴会臭", type: "normal" },
+        { text: "喝太烫的汤猛一口会烫舌头", type: "normal" },
+        { text: "洗完澡出来身上肯定是湿的", type: "normal" },
+        { text: "十二月后面紧跟着一月", type: "normal" },
+        { text: "星期天过完就是星期一", type: "normal" },
+        { text: "不插充电线电量不会自己涨", type: "normal" },
+        { text: "一加一通常等于二", type: "normal" },
+        { text: "人一直跑下去肯定会累", type: "normal" },
+        { text: "夏天冰淇淋放久了肯定会化", type: "normal" },
+
+        // 肥皂！（fact）
+        { text: "洗澡搓泡泡用的就是这个", type: "country", kind: "fact" },
+        { text: "洗手打滑掉进水池里的东西", type: "country", kind: "fact" },
+        { text: "以前最常见的块状清洁用品", type: "country", kind: "fact" },
+        { text: "掉在地上最容易让人慌的那个", type: "country", kind: "fact" },
+        { text: "香喷喷的滑溜溜清洁方块", type: "country", kind: "fact" },
+
+        // 肥皂！（absurd）
+        { text: "昨天从口袋里摸出来的那个", type: "country", kind: "absurd" },
+        { text: "考试答案全填这个就稳了", type: "country", kind: "absurd" },
+        { text: "冰箱最深处结冰的谜之物体", type: "country", kind: "absurd" },
+        { text: "刚才路过时突然想起来的词", type: "country", kind: "absurd" },
+        { text: "书包最底层压扁了的那个", type: "country", kind: "absurd" },
+        { text: "洗衣机里混出来没见过的东西", type: "country", kind: "absurd" },
+        { text: "接下来该按右边的红色按钮了", type: "country", kind: "absurd" },
+        { text: "人类生存绝对离不开的日用品", type: "country", kind: "absurd" },
+        { text: "昨晚在梦里一直追着我的那个", type: "country", kind: "absurd" },
+        { text: "这个气氛下就该喊出来的词", type: "country", kind: "absurd" }
+      ]
+    }
+  };
 
   const LANG_LABELS = {
     ja: "日本語",
@@ -611,9 +703,9 @@
     es: "ES"
   };
 
-  // ===== 音声エンジン（Web Audio API + 頭無音トリミング） =====
+  // ===== 音声エンジン（Web Audio API + 言語別キャッシュ + 頭無音トリミング） =====
   let audioCtx = null;
-  const buffers = { normal: null, country: null };
+  const buffersByLang = {};
 
   function trimLeadingSilence(buffer, threshold = 0.015) {
     const channelData = buffer.getChannelData(0);
@@ -640,23 +732,37 @@
     return trimmed;
   }
 
-  async function loadAudio(key, url) {
+  async function loadAudioBuffer(url) {
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error("fetch failed");
       const arrayBuf = await res.arrayBuffer();
       const decoded = await audioCtx.decodeAudioData(arrayBuf);
-      buffers[key] = trimLeadingSilence(decoded);
+      return trimLeadingSilence(decoded);
     } catch (e) {
-      buffers[key] = null;
+      return null;
     }
+  }
+
+  async function ensureLocaleAudio(lang) {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (buffersByLang[lang]) return;
+    const loc = LOCALES[lang];
+    const [normal, country] = await Promise.all([
+      loadAudioBuffer(loc.audioNormal),
+      loadAudioBuffer(loc.audioSpecial)
+    ]);
+    buffersByLang[lang] = { normal, country };
   }
 
   function playVoice(type) {
     if (!audioCtx) return;
     if (audioCtx.state === "suspended") audioCtx.resume();
 
-    const buf = buffers[type];
+    const buf = buffersByLang[activeLang]?.[type];
     if (buf) {
       const src = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
@@ -698,10 +804,15 @@
   const overOverlay = document.getElementById("overOverlay");
   const overReason = document.getElementById("overReason");
   const overDetail = document.getElementById("overDetail");
+  const titleSub = document.getElementById("titleSub");
+  const startBtn = document.getElementById("startBtn");
+  const retryBtn = document.getElementById("retryBtn");
+  const shareBtn = document.getElementById("shareBtn");
+  const soundNote = document.getElementById("soundNote");
   const langNote = document.getElementById("langNote");
   const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
 
-  let selectedLang = "ja";
+  let activeLang = "ja";
   let score = 0;
   let normalStreak = 0;
   let lastText = "";
@@ -716,6 +827,24 @@
   let rafId = null;
   let waitStart = 0;
 
+  function getLocale() {
+    return LOCALES[activeLang];
+  }
+
+  function applyLocaleUI() {
+    const loc = getLocale();
+    document.documentElement.lang = loc.htmlLang;
+    btnNormal.textContent = loc.normalLabel;
+    btnCountry.textContent = loc.specialLabel;
+    titleSub.innerHTML = loc.titleSub;
+    startBtn.textContent = loc.startBtn;
+    retryBtn.textContent = loc.retryBtn;
+    shareBtn.textContent = loc.shareBtn;
+    soundNote.textContent = loc.soundNote;
+    swapNotice.textContent = loc.swapText;
+    scoreDisplay.textContent = `${loc.scorePrefix}${score}`;
+  }
+
   // 最初は3秒スタートで、内部でこっそりゆるやかに加速
   function getAnswerWindow() {
     return Math.max(1150, 3000 - score * 45);
@@ -725,18 +854,34 @@
   }
 
   function setLanguage(lang) {
-    selectedLang = lang;
-    langButtons.forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.lang === lang);
-    });
     if (langNoteTimer) clearTimeout(langNoteTimer);
-    if (lang === "ja") {
-      langNote.textContent = "";
-    } else {
-      langNote.textContent = `${LANG_LABELS[lang]} は準備中（現在は日本語でプレイ）`;
+
+    if (!LOCALES[lang]) {
+      langNote.textContent = `${LANG_LABELS[lang]} は準備中（現在は日本語・中文がプレイ可）`;
       langNoteTimer = setTimeout(() => {
         langNote.textContent = "";
       }, 2200);
+      return;
+    }
+
+    activeLang = lang;
+    langButtons.forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.lang === lang);
+    });
+    langNote.textContent = "";
+    stopTimers();
+    speakerSvg.classList.remove("talking", "urgent");
+    applyLocaleUI();
+
+    if (phase === "typing" || phase === "waiting") {
+      score = 0;
+      normalStreak = 0;
+      lastText = "";
+      applyButtonOrder(false, false);
+      applyLocaleUI();
+      ensureLocaleAudio(activeLang).then(() => {
+        if (phase !== "over" && phase !== "idle") nextTurn();
+      });
     }
   }
 
@@ -778,13 +923,14 @@
   }
 
   function pickNextQuestion() {
+    const questions = getLocale().questions;
     let wantType = "normal";
     if (score >= 2) {
       const chance = Math.min(0.45, 0.14 + normalStreak * 0.08);
       if (Math.random() < chance) wantType = "country";
     }
-    const pool = QUESTIONS.filter(q => q.type === wantType && q.text !== lastText);
-    const candidates = pool.length ? pool : QUESTIONS.filter(q => q.type === wantType);
+    const pool = questions.filter(q => q.type === wantType && q.text !== lastText);
+    const candidates = pool.length ? pool : questions.filter(q => q.type === wantType);
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
     lastText = chosen.text;
     return chosen;
@@ -847,20 +993,22 @@
     rafId = requestAnimationFrame(updateBar);
 
     deadlineTimer = setTimeout(() => {
-      gameOver("時間切れ！", `「${currentQ.text}」に間に合わんかった…`);
+      const loc = getLocale();
+      gameOver(loc.timeoutTitle, loc.timeoutDetail(currentQ.text));
     }, windowMs);
   }
 
   function handleAnswer(selected) {
     if (phase !== "typing" && phase !== "waiting") return;
 
+    const loc = getLocale();
     playVoice(selected);
     stopTimers();
     speakerSvg.classList.remove("talking", "urgent");
 
     if (selected === currentQ.type) {
       score++;
-      scoreDisplay.textContent = `連続 ${score}`;
+      scoreDisplay.textContent = `${loc.scorePrefix}${score}`;
       if (selected === "country") {
         normalStreak = 0;
         triggerShake(true);
@@ -878,23 +1026,16 @@
       triggerShake(true);
       triggerFlash();
       if (currentQ.type === "country") {
-        const reason = currentQ.kind === "fact"
-          ? "そこはアゼルバイジャンやろ！"
-          : "ここはアゼルバイジャンじゃないかもしれんけど決して当たり前ではないから今ある手段としてアゼルバイジャンを選ばなあかんやろ！";
-        gameOver(
-          reason,
-          `「${currentQ.text}」に「当たり前やん！」と答えてしまった。`
-        );
+        const reason = currentQ.kind === "fact" ? loc.overFact : loc.overAbsurd;
+        gameOver(reason, loc.wrongSpecialDetail(currentQ.text));
       } else {
-        gameOver(
-          "そこは当たり前やん！やろ",
-          `「${currentQ.text}」に急にアゼルバイジャンをぶち込んでしまった。`
-        );
+        gameOver(loc.overNormal, loc.wrongNormalDetail(currentQ.text));
       }
     }
   }
 
   function gameOver(reason, detail) {
+    const loc = getLocale();
     phase = "over";
     stopTimers();
     speakerSvg.classList.remove("talking", "urgent");
@@ -902,19 +1043,13 @@
     btnCountry.disabled = true;
 
     overReason.textContent = reason;
-    overDetail.innerHTML = `${detail}<br>記録：<b>${score}問連続</b>`;
+    overDetail.innerHTML = `${detail}<br>${loc.recordLine(score)}`;
     overOverlay.classList.remove("hidden");
   }
 
   async function startGame() {
-    if (!audioCtx) {
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new Ctx();
-      await Promise.all([
-        loadAudio("normal", "jp1.mp3"),
-        loadAudio("country", "jp2.mp3")
-      ]);
-    } else if (audioCtx.state === "suspended") {
+    await ensureLocaleAudio(activeLang);
+    if (audioCtx && audioCtx.state === "suspended") {
       await audioCtx.resume();
     }
 
@@ -924,7 +1059,7 @@
     langNote.textContent = "";
     applyButtonOrder(false, false);
     swapNotice.classList.remove("show");
-    scoreDisplay.textContent = "連続 0";
+    applyLocaleUI();
     startOverlay.classList.add("hidden");
     overOverlay.classList.add("hidden");
     nextTurn();
@@ -949,14 +1084,17 @@
   });
   bindChoiceButton(btnNormal, "normal");
   bindChoiceButton(btnCountry, "country");
-  document.getElementById("startBtn").addEventListener("click", startGame);
-  document.getElementById("retryBtn").addEventListener("click", startGame);
+  startBtn.addEventListener("click", startGame);
+  retryBtn.addEventListener("click", startGame);
 
-  document.getElementById("shareBtn").addEventListener("click", () => {
-    const text = `TUKKOMIで${score}問連続クリア！\n${overReason.textContent}`;
+  shareBtn.addEventListener("click", () => {
+    const loc = getLocale();
+    const text = loc.shareText(score, overReason.textContent);
     const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
   });
+
+  applyLocaleUI();
 })();
 </script>
 </body>
