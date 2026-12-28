@@ -260,13 +260,13 @@
     background: var(--danger);
   }
 
-  /* セリフすぐ下のボタンエリア（orderで左右入れ替え） */
+  /* セリフすぐ下のボタンエリア（当たり判定を最大化・orderで左右入れ替え） */
   #controls {
     position: relative;
-    width: calc(100% - 28px);
+    width: calc(100% - 20px);
     display: flex;
-    gap: 12px;
-    margin-top: 14px;
+    gap: 8px;
+    margin-top: 12px;
     z-index: 5;
   }
 
@@ -292,6 +292,7 @@
   }
 
   .btn-slot {
+    position: relative;
     flex: 1 1 0;
     min-width: 0;
     transition: order 0.12s;
@@ -303,8 +304,19 @@
     order: 1;
   }
 
+  /* 見た目の隙間より少し広くタップを拾う */
+  .btn-slot::after {
+    content: "";
+    position: absolute;
+    inset: -8px -4px;
+    z-index: 1;
+  }
+
   .choice-btn {
+    position: relative;
+    z-index: 2;
     width: 100%;
+    min-height: 96px;
     appearance: none;
     border: 3px solid var(--ink);
     border-radius: 18px;
@@ -330,16 +342,16 @@
 
   @keyframes wiggleNormal {
     0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
-    25%  { transform: translate(-1.5px, -1px) rotate(-1.2deg) scale(1.03); }
-    50%  { transform: translate(1.5px, 1px) rotate(1.1deg) scale(0.97); }
-    75%  { transform: translate(-1px, 1.5px) rotate(-0.8deg) scale(1.02); }
+    25%  { transform: translate(-1px, -1px) rotate(-1deg) scale(1.02); }
+    50%  { transform: translate(1px, 1px) rotate(0.9deg) scale(0.99); }
+    75%  { transform: translate(-1px, 1px) rotate(-0.7deg) scale(1.01); }
     100% { transform: translate(0, 0) rotate(0deg) scale(1); }
   }
   @keyframes wiggleCountry {
     0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
-    20%  { transform: translate(2px, -1.5px) rotate(1.8deg) scale(1.06); }
-    50%  { transform: translate(-2px, 1.5px) rotate(-2deg) scale(0.95); }
-    80%  { transform: translate(1.5px, 1px) rotate(1.2deg) scale(1.04); }
+    20%  { transform: translate(1.5px, -1px) rotate(1.4deg) scale(1.04); }
+    50%  { transform: translate(-1.5px, 1px) rotate(-1.5deg) scale(0.98); }
+    80%  { transform: translate(1px, 1px) rotate(1deg) scale(1.02); }
     100% { transform: translate(0, 0) rotate(0deg) scale(1); }
   }
 
@@ -516,7 +528,7 @@
     <h1 class="title-main">TUKKOMI</h1>
     <p class="title-sub">
       黒いやつがシレッと早口でしゃべります。<br>
-      話し始めからツッコめ！
+      話し始めから3秒以内にツッコめ！
     </p>
     <button id="startBtn" class="primary-btn">スタート</button>
     <div class="sound-note">🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生</div>
@@ -696,6 +708,7 @@
   let isSwapped = false;
   let swapNoticeTimer = null;
   let langNoteTimer = null;
+  let lastInputAt = 0;
   let currentQ = null;
   let phase = "idle";
   let typeTimer = null;
@@ -703,12 +716,12 @@
   let rafId = null;
   let waitStart = 0;
 
-  // 内部でこっそり加速するカーブ
+  // 最初は3秒スタートで、内部でこっそりゆるやかに加速
   function getAnswerWindow() {
-    return Math.max(850, 2000 - score * 55);
+    return Math.max(1150, 3000 - score * 45);
   }
   function getTypeInterval() {
-    return Math.max(16, 36 - score * 0.9);
+    return Math.max(20, 44 - score * 0.7);
   }
 
   function setLanguage(lang) {
@@ -917,11 +930,25 @@
     nextTurn();
   }
 
+  function bindChoiceButton(btn, type) {
+    btn.addEventListener("pointerdown", (e) => {
+      if (btn.disabled) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - lastInputAt < 90) return;
+      lastInputAt = now;
+      handleAnswer(type);
+    });
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+    });
+  }
+
   langButtons.forEach(btn => {
     btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
   });
-  btnNormal.addEventListener("click", () => handleAnswer("normal"));
-  btnCountry.addEventListener("click", () => handleAnswer("country"));
+  bindChoiceButton(btnNormal, "normal");
+  bindChoiceButton(btnCountry, "country");
   document.getElementById("startBtn").addEventListener("click", startGame);
   document.getElementById("retryBtn").addEventListener("click", startGame);
 
