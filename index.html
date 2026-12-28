@@ -3,13 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>当たり前やん！ vs アゼルバイジャン！</title>
+<title>TUKKOMI</title>
 <style>
   :root {
     --bg: #f4f1ea;
     --ink: #1a1a1a;
     --accent: #d62828;
-    --normal: #222222;
     --danger: #e63946;
     --panel: #ffffff;
   }
@@ -210,7 +209,7 @@
     min-height: 1.4em;
   }
 
-  /* 2秒タイマーバー */
+  /* 制限時間バー */
   #timerTrack {
     position: absolute;
     left: 14px;
@@ -295,10 +294,11 @@
   }
 
   .title-main {
-    font-size: clamp(28px, 7.5vw, 38px);
+    font-size: clamp(32px, 8.5vw, 44px);
     font-weight: 900;
-    line-height: 1.25;
+    line-height: 1.15;
     margin: 0 0 10px;
+    letter-spacing: 0.04em;
   }
   .title-sub {
     font-size: 15px;
@@ -376,22 +376,16 @@
 
   <main id="stage">
     <div id="speakerWrap">
-      <!-- 黒いシルエットの話し手 -->
       <svg id="speakerSvg" viewBox="0 0 240 220" aria-hidden="true">
         <g id="bodyGroup" fill="#1a1a1a">
-          <!-- 左腕 -->
           <g id="armL">
             <path d="M88,125 C62,138 42,162 28,176 C22,182 32,193 40,186 C56,170 72,154 92,146 Z"/>
           </g>
-          <!-- 右腕 -->
           <g id="armR">
             <path d="M152,125 C178,136 198,158 212,172 C218,178 208,190 200,183 C184,168 168,154 148,146 Z"/>
           </g>
-          <!-- 胴体（肩から下） -->
           <path d="M72,220 L80,145 C82,126 96,116 120,116 C144,116 158,126 160,145 L168,220 Z"/>
-          <!-- 首 -->
           <rect x="108" y="96" width="24" height="24" rx="8"/>
-          <!-- 頭 -->
           <g id="head" style="transform-origin: 120px 80px;">
             <ellipse cx="120" cy="64" rx="34" ry="40"/>
           </g>
@@ -412,18 +406,16 @@
     </div>
   </main>
 
-  <!-- タイトル画面 -->
   <div id="startOverlay" class="overlay">
-    <h1 class="title-main">当たり前やん！<br><span style="color:#d62828;">vs アゼルバイジャン！</span></h1>
+    <h1 class="title-main">TUKKOMI</h1>
     <p class="title-sub">
-      黒いやつが早口でしゃべります。<br>
-      言い終わって<b>2秒以内</b>にツッコめ！
+      黒いやつがシレッと早口でしゃべります。<br>
+      話し始めからツッコめ！
     </p>
     <button id="startBtn" class="primary-btn">スタート</button>
     <div class="sound-note">🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生</div>
   </div>
 
-  <!-- ゲームオーバー画面 -->
   <div id="overOverlay" class="overlay hidden">
     <div class="result-box">
       <p class="result-reason" id="overReason">いや、アゼルバイジャンやろ</p>
@@ -436,27 +428,58 @@
 
 <script>
 (() => {
-  // ===== お題リスト（normal: 当たり前やん！ / country: アゼルバイジャン！） =====
   const QUESTIONS = [
+    // 当たり前やん！（normal）
     { text: "水に濡れたら、そら濡れるわな", type: "normal" },
     { text: "朝になったら太陽が昇ってくる", type: "normal" },
     { text: "冬はだいたい夏より寒い", type: "normal" },
     { text: "お腹すいたらご飯食べたくなる", type: "normal" },
+    { text: "氷は放っておいたら水になる", type: "normal" },
+    { text: "火に近づきすぎたら普通に熱い", type: "normal" },
+    { text: "雨の日に傘ささんかったら濡れる", type: "normal" },
+    { text: "夜はだいたい昼より暗い", type: "normal" },
+    { text: "息止め続けたら普通に苦しい", type: "normal" },
+    { text: "重力あるから物落としたら下に落ちる", type: "normal" },
+    { text: "目閉じたら前見えへんくなる", type: "normal" },
+    { text: "風めっちゃ吹いたら洗濯物飛ぶ", type: "normal" },
     { text: "靴下は基本、左右セットで履く", type: "normal" },
     { text: "スマホの充電、0%やったら電源落ちる", type: "normal" },
     { text: "昨日寝てなかったら今日は眠い", type: "normal" },
-    { text: "氷は放っておいたら水になる", type: "normal" },
     { text: "財布にお金入ってなかったら買われへん", type: "normal" },
     { text: "赤信号のときは止まったほうがいい", type: "normal" },
     { text: "コンビニのレジ袋、今は有料やで", type: "normal" },
-    { text: "火に近づきすぎたら普通に熱い", type: "normal" },
-    { text: "昨日カバンに入れといたやつ、何やったっけ", type: "country" },
-    { text: "バクーが首都の国、覚えてる？", type: "country" },
-    { text: "カスピ海の西側にある国といえば？", type: "country" },
-    { text: "今日のお弁当の隅っこに入ってたの、あれ何やっけ", type: "country" },
-    { text: "ジョージアの南東に隣接してる国といえば？", type: "country" },
-    { text: "昨日の夜、冷蔵庫開けて一番最初に目合ったの", type: "country" },
-    { text: "この流れで急に言わなあかん国名、分かるやろ", type: "country" }
+    { text: "歯磨かずに寝たら朝口くさい", type: "normal" },
+    { text: "熱いスープ勢いよく飲んだら舌ヤケドする", type: "normal" },
+    { text: "エレベーターは閉ボタン押したら早く閉まる", type: "normal" },
+    { text: "お風呂入ったあとは体が濡れてる", type: "normal" },
+    { text: "カレンダー、12月の次は1月やからな", type: "normal" },
+    { text: "日曜日が終わったらだいたい月曜日や", type: "normal" },
+    { text: "充電ケーブル差さんかったら充電増えへん", type: "normal" },
+    { text: "カレー食べたあとのスプーン、黄色くなる", type: "normal" },
+    { text: "1足す1は、だいたい2になる", type: "normal" },
+    { text: "人間、ずっと走ってたら疲れる", type: "normal" },
+
+    // アゼルバイジャン！（country / ？なし・シレッと）
+    { text: "首都がバクーなのは周知の事実やな", type: "country" },
+    { text: "カスピ海の西側にあるのは当然そうやろ", type: "country" },
+    { text: "ジョージアの南東にあるのも常識の範疇", type: "country" },
+    { text: "国旗に三日月と星があるのも基本やで", type: "country" },
+    { text: "通貨がマナトなのも、まあそうなるわな", type: "country" },
+    { text: "コーカサス地方の定番といえばこれや", type: "country" },
+    { text: "昨日カバンに入れといたやつ、あれや", type: "country" },
+    { text: "今日のお弁当の隅っこに入ってたやつ", type: "country" },
+    { text: "昨日の夜、冷蔵庫開けて最初に目合ったやつ", type: "country" },
+    { text: "靴の隙間から出てきた小石みたいなやつ", type: "country" },
+    { text: "おかんがタッパーに入れて冷凍してたやつ", type: "country" },
+    { text: "ランドセルの底で化石になってたプリント", type: "country" },
+    { text: "洗濯機から一緒に出てきた見覚えのないやつ", type: "country" },
+    { text: "さっき道端で3回すれ違ったあいつや", type: "country" },
+    { text: "夏休みの最後に残ってた自由研究の題名", type: "country" },
+    { text: "この流れで出てくるのはもう決まっとる", type: "country" },
+    { text: "右の赤いボタン押すのも自然な流れや", type: "country" },
+    { text: "さっきから頭の中で鳴り響いてる単語", type: "country" },
+    { text: "次のテストに絶対出るやつ、これな", type: "country" },
+    { text: "人間が生きていく上で欠かせない国名", type: "country" }
   ];
 
   // ===== 音声エンジン（Web Audio API + 頭無音トリミング） =====
@@ -546,13 +569,21 @@
 
   let score = 0;
   let normalStreak = 0;
+  let lastText = "";
   let currentQ = null;
   let phase = "idle";
   let typeTimer = null;
   let deadlineTimer = null;
   let rafId = null;
   let waitStart = 0;
-  const TIME_LIMIT = 2000;
+
+  // 内部でこっそり加速するカーブ
+  function getAnswerWindow() {
+    return Math.max(850, 2000 - score * 55);
+  }
+  function getTypeInterval() {
+    return Math.max(16, 36 - score * 0.9);
+  }
 
   function triggerShake(strong = false) {
     appEl.classList.remove("shake", "shake-strong");
@@ -572,8 +603,11 @@
       const chance = Math.min(0.45, 0.14 + normalStreak * 0.08);
       if (Math.random() < chance) wantType = "country";
     }
-    const pool = QUESTIONS.filter(q => q.type === wantType);
-    return pool[Math.floor(Math.random() * pool.length)];
+    const pool = QUESTIONS.filter(q => q.type === wantType && q.text !== lastText);
+    const candidates = pool.length ? pool : QUESTIONS.filter(q => q.type === wantType);
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    lastText = chosen.text;
+    return chosen;
   }
 
   function stopTimers() {
@@ -585,57 +619,56 @@
     rafId = null;
   }
 
-  const ANSWER_WINDOW = 2000; // 話し始めてから2秒
+  function nextTurn() {
+    stopTimers();
+    currentQ = pickNextQuestion();
+    dialogueText.textContent = "";
+    timerFill.style.transform = "scaleX(1)";
+    timerFill.classList.remove("low");
+    btnNormal.disabled = false;
+    btnCountry.disabled = false;
 
-function nextTurn() {
-  stopTimers();
-  currentQ = pickNextQuestion();
-  dialogueText.textContent = "";
-  timerFill.style.transform = "scaleX(1)";
-  timerFill.classList.remove("low");
-  btnNormal.disabled = false;
-  btnCountry.disabled = false;
+    phase = "typing";
+    speakerSvg.classList.add("talking");
+    speakerSvg.classList.remove("urgent");
 
-  phase = "typing";
-  speakerSvg.classList.add("talking");
-  speakerSvg.classList.remove("urgent");
+    const windowMs = getAnswerWindow();
+    startCountdown(windowMs);
 
-  // 話し始めた瞬間にカウントダウン開始
-  startCountdown();
-
-  let idx = 0;
-  const text = currentQ.text;
-  typeTimer = setInterval(() => {
-    idx++;
-    dialogueText.textContent = text.slice(0, idx);
-    if (idx >= text.length) {
-      clearInterval(typeTimer);
-      typeTimer = null;
-      speakerSvg.classList.remove("talking");
-    }
-  }, 36);
-}
-
-function startCountdown() {
-  waitStart = performance.now();
-
-  function updateBar() {
-    if (phase === "over" || phase === "idle") return;
-    const elapsed = performance.now() - waitStart;
-    const remain = Math.max(0, 1 - elapsed / ANSWER_WINDOW);
-    timerFill.style.transform = `scaleX(${remain})`;
-    if (remain < 0.35) timerFill.classList.add("low");
-    if (elapsed < ANSWER_WINDOW) {
-      rafId = requestAnimationFrame(updateBar);
-    }
+    let idx = 0;
+    const text = currentQ.text;
+    const speedMs = getTypeInterval();
+    typeTimer = setInterval(() => {
+      idx++;
+      dialogueText.textContent = text.slice(0, idx);
+      if (idx >= text.length) {
+        clearInterval(typeTimer);
+        typeTimer = null;
+        speakerSvg.classList.remove("talking");
+        speakerSvg.classList.add("urgent");
+      }
+    }, speedMs);
   }
-  rafId = requestAnimationFrame(updateBar);
 
-  deadlineTimer = setTimeout(() => {
-    gameOver("時間切れ！", `「${currentQ.text}」に話し始めから2秒以内にツッコめなかった…`);
-  }, ANSWER_WINDOW);
-}
+  function startCountdown(windowMs) {
+    waitStart = performance.now();
 
+    function updateBar() {
+      if (phase === "over" || phase === "idle") return;
+      const elapsed = performance.now() - waitStart;
+      const remain = Math.max(0, 1 - elapsed / windowMs);
+      timerFill.style.transform = `scaleX(${remain})`;
+      if (remain < 0.35) timerFill.classList.add("low");
+      if (elapsed < windowMs) {
+        rafId = requestAnimationFrame(updateBar);
+      }
+    }
+    rafId = requestAnimationFrame(updateBar);
+
+    deadlineTimer = setTimeout(() => {
+      gameOver("時間切れ！", `「${currentQ.text}」に間に合わんかった…`);
+    }, windowMs);
+  }
 
   function handleAnswer(selected) {
     if (phase !== "typing" && phase !== "waiting") return;
@@ -703,6 +736,7 @@ function startCountdown() {
 
     score = 0;
     normalStreak = 0;
+    lastText = "";
     scoreDisplay.textContent = "連続 0";
     startOverlay.classList.add("hidden");
     overOverlay.classList.add("hidden");
@@ -715,7 +749,7 @@ function startCountdown() {
   document.getElementById("retryBtn").addEventListener("click", startGame);
 
   document.getElementById("shareBtn").addEventListener("click", () => {
-    const text = `「当たり前やん！ vs アゼルバイジャン！」で${score}問連続クリア！\n${overReason.textContent}`;
+    const text = `TUKKOMIで${score}問連続クリア！\n${overReason.textContent}`;
     const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
   });
