@@ -593,9 +593,29 @@
     font-weight: 600;
     letter-spacing: 0.02em;
   }
-  .over-credit {
+  .over-footer {
     position: absolute;
     bottom: max(10px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .follow-link {
+    font-size: 12px;
+    font-weight: 800;
+    color: rgba(26, 26, 26, 0.72);
+    text-decoration: none;
+    border-bottom: 1.5px solid rgba(26, 26, 26, 0.28);
+    padding-bottom: 1px;
+    transition: opacity 0.15s, color 0.15s;
+  }
+  .follow-link:hover,
+  .follow-link:active {
+    color: var(--ink);
+    opacity: 1;
+  }
+  .over-credit {
     font-size: 10px;
     color: rgba(26, 26, 26, 0.42);
     font-weight: 600;
@@ -686,7 +706,10 @@
     </div>
     <button id="retryBtn" class="primary-btn">もう一回</button>
     <button id="shareBtn" class="share-btn">Xで結果をポスト</button>
-    <div class="over-credit" id="overCredit">Voice: 音読さん</div>
+    <div class="over-footer">
+      <a id="followLink" class="follow-link" href="https://x.com/piyostrike" target="_blank" rel="noopener noreferrer">フォローしてね！ → @piyostrike</a>
+      <div class="over-credit" id="overCredit">Voice: 音読さん</div>
+    </div>
   </div>
 </div>
 
@@ -701,6 +724,7 @@
       audioSpecial: "jp2.mp3",
       soundNote: "",
       voiceCredit: "Voice: 音読さん",
+      followLabel: "フォローしてね！ → @piyostrike",
       titleSub: "友がシレッと早口でしゃべります。<br>話し始めから3秒以内にツッコめ！",
       startBtn: "スタート",
       retryBtn: "もう一回",
@@ -784,6 +808,7 @@
       audioSpecial: "zh2.mp3",
       soundNote: "",
       voiceCredit: "Voice: 音読さん",
+      followLabel: "关注我吧！ → @piyostrike",
       titleSub: "友会一本正经地飞快吐槽。<br>从开口起3秒内赶紧吐槽！",
       startBtn: "开始",
       retryBtn: "再来一次",
@@ -856,6 +881,7 @@
       audioSpecial: "en2.mp3",
       soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
+      followLabel: "Follow me! → @piyostrike",
       titleSub: "友 is gonna hit you with deadpan lines.<br>Talk back within 3s of the first word!",
       startBtn: "START",
       retryBtn: "AGAIN",
@@ -920,6 +946,7 @@
       audioSpecial: "ko2.mp3",
       soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
+      followLabel: "팔로우해줘! → @piyostrike",
       titleSub: "友가 시치미 뚝 떼고 빠르게 말해요.<br>말 시작 후 3초 안에 태클 걸어!",
       startBtn: "시작",
       retryBtn: "다시 하기",
@@ -975,6 +1002,7 @@
       audioSpecial: "es2.mp3",
       soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
+      followLabel: "¡Sígueme! → @piyostrike",
       titleSub: "友 suelta frases rápidas sin pestañear.<br>¡Responde en 3s desde la primera palabra!",
       startBtn: "EMPEZAR",
       retryBtn: "OTRA VEZ",
@@ -1028,6 +1056,7 @@
       audioSpecial: "id2.mp3",
       soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
+      followLabel: "Follow aku! → @piyostrike",
       titleSub: "友 ngomong ngebut tanpa kedip.<br>Balas dalam 3 detik sejak kata pertama!",
       startBtn: "MULAI",
       retryBtn: "MAIN LAGI",
@@ -1286,6 +1315,7 @@
   const startBtn = document.getElementById("startBtn");
   const retryBtn = document.getElementById("retryBtn");
   const shareBtn = document.getElementById("shareBtn");
+  const followLink = document.getElementById("followLink");
   const soundNote = document.getElementById("soundNote");
   const voiceCredit = document.getElementById("voiceCredit");
   const overCredit = document.getElementById("overCredit");
@@ -1329,6 +1359,7 @@
     startBtn.textContent = loc.startBtn;
     retryBtn.textContent = loc.retryBtn;
     shareBtn.textContent = loc.shareBtn;
+    followLink.textContent = loc.followLabel;
     soundNote.textContent = loc.soundNote;
     voiceCredit.textContent = loc.voiceCredit;
     overCredit.textContent = loc.voiceCredit;
