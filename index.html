@@ -629,9 +629,6 @@
     font-weight: 800;
   }
 </style>
-  <!-- Cloudflare Web Analytics -->
-    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff7aec77b71e4be686529d1c0d78c885"}'></script>
-    <!-- End Cloudflare Web Analytics -->
 </head>
 <body>
 <div id="flash"></div>
@@ -764,7 +761,7 @@
         { text: "風めっちゃ吹いたら洗濯物飛ぶ", type: "normal" },
         { text: "靴下は左右セットで履く", type: "normal" },
         { text: "スマホの充電、0%で電源落ちる", type: "normal" },
-        { text: "昨日寝てなかったら今日眠い", type: "normal" },
+        { text: "昨日寝てないから今日眠い", type: "normal" },
         { text: "財布にお金入ってなかったら買われへん", type: "normal" },
         { text: "赤信号のときは止まったほうがいい", type: "normal" },
         { text: "コンビニのレジ袋、今は有料やで", type: "normal" },
@@ -1758,7 +1755,7 @@
     if (shareBtn.disabled) return;
     const loc = getLocale();
     const gameUrl = "https://gstrikest.github.io/tukkomi/";
-    const text = `${loc.shareHead(score)}\n${getFriendReaction(score)}\n${gameUrl}`;
+    const text = `${loc.shareHead(score)}\n${getFriendReaction(score)}\n#TUKKOMI\n${gameUrl}`;
     const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
   });
