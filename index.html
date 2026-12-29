@@ -1250,6 +1250,8 @@
     }
   }
 
+    let overLockTimer = null;
+
   function gameOver(reason, detail) {
     const loc = getLocale();
     phase = "over";
@@ -1260,8 +1262,19 @@
 
     overReason.textContent = reason;
     overDetail.innerHTML = `${detail}<br>${loc.recordLine(score)}`;
+
+    // 連打による誤タップ防止（0.8秒間はリザルトのボタンを押せないようにする）
+    retryBtn.disabled = true;
+    shareBtn.disabled = true;
     overOverlay.classList.remove("hidden");
+
+    if (overLockTimer) clearTimeout(overLockTimer);
+    overLockTimer = setTimeout(() => {
+      retryBtn.disabled = false;
+      shareBtn.disabled = false;
+    }, 800);
   }
+
 
   async function startGame() {
     await ensureLocaleAudio(activeLang);
