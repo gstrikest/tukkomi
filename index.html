@@ -41,6 +41,80 @@
     flex-direction: column;
     background: radial-gradient(circle at 50% 35%, #fffdf8 0%, #eae4d6 100%);
     overflow: hidden;
+    transition: background 0.35s ease;
+  }
+
+  /* 言語別テーマ背景（シルエットの視認性を保つためうっすら重ねる） */
+  #app::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.22;
+    background-repeat: repeat;
+    transition: opacity 0.35s ease, background-image 0.35s ease;
+  }
+  #app > * {
+    position: relative;
+    z-index: 1;
+  }
+  #flash {
+    z-index: 50 !important;
+  }
+
+  #app[data-lang="ja"] {
+    background: radial-gradient(circle at 50% 25%, #fffaf2 0%, #f3e4d8 65%, #e8d3c8 100%);
+  }
+  #app[data-lang="ja"]::before {
+    opacity: 0.16;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect x='0' y='0' width='32' height='64' fill='%23d62828' fill-opacity='0.14'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%23b56576' stroke-opacity='0.35' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-size: 64px 64px;
+  }
+
+  #app[data-lang="zh"] {
+    background: radial-gradient(circle at 50% 25%, #fff8eb 0%, #f9e3c6 65%, #f0c9a8 100%);
+  }
+  #app[data-lang="zh"]::before {
+    opacity: 0.18;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M0 24h48M24 0v48' stroke='%23c83e37' stroke-opacity='0.35' stroke-width='1.2'/%3E%3Crect x='16' y='16' width='16' height='16' fill='none' stroke='%23d4a017' stroke-opacity='0.45' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-size: 48px 48px;
+  }
+
+  #app[data-lang="en"] {
+    background: radial-gradient(circle at 50% 25%, #f4faff 0%, #dcebf7 68%, #c6dced 100%);
+  }
+  #app[data-lang="en"]::before {
+    opacity: 0.22;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='48' viewBox='0 0 72 48'%3E%3Cpath d='M0 48L18 18L36 48L54 14L72 48Z' fill='%234a7c9b' fill-opacity='0.22'/%3E%3C/svg%3E");
+    background-size: 72px 48px;
+  }
+
+  #app[data-lang="ko"] {
+    background: radial-gradient(circle at 50% 25%, #fff7f3 0%, #fde4d8 68%, #f8d0c0 100%);
+  }
+  #app[data-lang="ko"]::before {
+    opacity: 0.22;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Ccircle cx='14' cy='14' r='4.5' fill='%23f28b30' fill-opacity='0.35'/%3E%3Ccircle cx='42' cy='42' r='3' fill='%2388b04b' fill-opacity='0.3'/%3E%3Cpath d='M0 28h56M28 0v56' stroke='%23e5989b' stroke-opacity='0.22' stroke-width='1'/%3E%3C/svg%3E");
+    background-size: 56px 56px;
+  }
+
+  #app[data-lang="es"] {
+    background: radial-gradient(circle at 50% 25%, #f5f3ff 0%, #e4f3f0 66%, #d4e2f7 100%);
+  }
+  #app[data-lang="es"]::before {
+    opacity: 0.24;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='60' viewBox='0 0 80 60'%3E%3Ccircle cx='16' cy='16' r='2' fill='%236c63ff' fill-opacity='0.45'/%3E%3Cellipse cx='56' cy='38' rx='10' ry='3.5' fill='none' stroke='%232a9d8f' stroke-opacity='0.4' stroke-width='1.4'/%3E%3Ccircle cx='56' cy='35.5' r='4' fill='%232a9d8f' fill-opacity='0.25'/%3E%3C/svg%3E");
+    background-size: 80px 60px;
+  }
+
+  #app[data-lang="id"] {
+    background: radial-gradient(circle at 50% 25%, #fffcf2 0%, #dff2ec 68%, #c7e5df 100%);
+  }
+  #app[data-lang="id"]::before {
+    opacity: 0.2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='52' viewBox='0 0 52 52'%3E%3Cpath d='M26 4L48 26L26 48L4 26Z' fill='none' stroke='%231d7874' stroke-opacity='0.35' stroke-width='1.4'/%3E%3Ccircle cx='26' cy='26' r='5' fill='none' stroke='%23c89d54' stroke-opacity='0.45' stroke-width='1.4'/%3E%3C/svg%3E");
+    background-size: 52px 52px;
   }
 
   /* 画面揺れ・フラッシュ演出 */
@@ -410,7 +484,8 @@
   .overlay {
     position: absolute;
     inset: 0;
-    background: rgba(244, 241, 234, 0.96);
+    background: rgba(244, 241, 234, 0.88);
+    backdrop-filter: blur(2px);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -495,8 +570,11 @@
     color: #666;
     font-weight: 700;
   }
+  .sound-note:empty {
+    display: none;
+  }
   .voice-credit {
-    margin-top: 6px;
+    margin-top: 10px;
     font-size: 11px;
     color: rgba(26, 26, 26, 0.45);
     font-weight: 600;
@@ -521,7 +599,7 @@
 </head>
 <body>
 <div id="flash"></div>
-<div id="app">
+<div id="app" data-lang="ja">
   <header>
     <div class="badge" id="scoreDisplay">連続 0</div>
     <div class="header-right">
@@ -581,6 +659,7 @@
       話し始めから3秒以内にツッコめ！
     </p>
     <button id="startBtn" class="primary-btn">スタート</button>
+    <div class="sound-note" id="soundNote"></div>
     <div class="voice-credit" id="voiceCredit">Voice: 音読さん</div>
     <div class="lang-note" id="langNote"></div>
   </div>
@@ -605,7 +684,7 @@
       specialLabel: "アゼルバイジャン！",
       audioNormal: "jp1.mp3",
       audioSpecial: "jp2.mp3",
-      soundNote: "🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生",
+      soundNote: "",
       voiceCredit: "Voice: 音読さん",
       titleSub: "黒いやつがシレッと早口でしゃべります。<br>話し始めから3秒以内にツッコめ！",
       startBtn: "スタート",
@@ -679,7 +758,7 @@
       specialLabel: "肥皂！",
       audioNormal: "zh1.mp3",
       audioSpecial: "zh2.mp3",
-      soundNote: "🔊 自动裁剪 zh1.mp3 / zh2.mp3 开头静音并播放",
+      soundNote: "",
       voiceCredit: "Voice: 音読さん",
       titleSub: "黑影人会一本正经地飞快吐槽。<br>从开口起3秒内赶紧吐槽！",
       startBtn: "开始",
@@ -742,7 +821,7 @@
       specialLabel: "Norway!",
       audioNormal: "en1.mp3",
       audioSpecial: "en2.mp3",
-      soundNote: "🔊 Auto-trims leading silence in en1.mp3 / en2.mp3",
+      soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
       titleSub: "That silhouette is gonna hit you with deadpan lines.<br>Talk back within 3s of the first word!",
       startBtn: "START",
@@ -797,7 +876,7 @@
       specialLabel: "당근이지!",
       audioNormal: "ko1.mp3",
       audioSpecial: "ko2.mp3",
-      soundNote: "🔊 ko1.mp3 / ko2.mp3 앞부분 무음 자동 제거 후 재생",
+      soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
       titleSub: "검은 녀석이 시치미 뚝 떼고 빠르게 말해요.<br>말 시작 후 3초 안에 태클 걸어!",
       startBtn: "시작",
@@ -843,7 +922,7 @@
       specialLabel: "¡Ovni!",
       audioNormal: "es1.mp3",
       audioSpecial: "es2.mp3",
-      soundNote: "🔊 Recorta el silencio inicial de es1.mp3 / es2.mp3",
+      soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
       titleSub: "La silueta suelta frases rápidas sin pestañear.<br>¡Responde en 3s desde la primera palabra!",
       startBtn: "EMPEZAR",
@@ -887,7 +966,7 @@
       specialLabel: "Gelas!",
       audioNormal: "id1.mp3",
       audioSpecial: "id2.mp3",
-      soundNote: "🔊 Pangkas hening awal id1.mp3 / id2.mp3 otomatis",
+      soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
       titleSub: "Siluetnya ngomong ngebut tanpa kedip.<br>Balas dalam 3 detik sejak kata pertama!",
       startBtn: "MULAI",
@@ -1154,6 +1233,7 @@
   function applyLocaleUI() {
     const loc = getLocale();
     document.documentElement.lang = loc.htmlLang;
+    appEl.dataset.lang = activeLang;
     btnNormal.textContent = loc.normalLabel;
     btnCountry.textContent = loc.specialLabel;
     titleSub.innerHTML = loc.titleSub;
