@@ -55,13 +55,6 @@
     background-repeat: repeat;
     transition: opacity 0.35s ease, background-image 0.35s ease;
   }
-  #app > * {
-    position: relative;
-    z-index: 1;
-  }
-  #flash {
-    z-index: 50 !important;
-  }
 
   #app[data-lang="ja"] {
     background: radial-gradient(circle at 50% 25%, #fffaf2 0%, #f3e4d8 65%, #e8d3c8 100%);
@@ -153,8 +146,9 @@
     100% { opacity: 0; }
   }
 
-  /* ヘッダー */
+  /* ヘッダー（常にオーバーレイより前面で確実に押せるように z-index: 30） */
   header {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -163,7 +157,7 @@
     font-weight: 800;
     font-size: 13px;
     letter-spacing: 0.04em;
-    z-index: 25;
+    z-index: 30;
   }
   .header-right {
     display: flex;
@@ -233,6 +227,7 @@
     align-items: center;
     justify-content: center;
     padding: 0 0 max(16px, env(safe-area-inset-bottom));
+    z-index: 1;
   }
 
   #speakerWrap {
@@ -473,7 +468,7 @@
     color: #ffffff;
   }
 
-  /* オーバーレイ（タイトル・ゲームオーバー） */
+  /* オーバーレイ（タイトル・ゲームオーバー：画面全体に重ね、ヘッダーより下に配置） */
   .primary-btn:disabled,
   .share-btn:disabled {
     opacity: 0.4;
@@ -482,8 +477,8 @@
     box-shadow: none;
   }
   .overlay {
-    position: absolute !important;
-    inset: 0 !important;
+    position: absolute;
+    inset: 0;
     background: rgba(255, 253, 248, 0.72);
     backdrop-filter: blur(3px);
     display: flex;
@@ -492,7 +487,7 @@
     justify-content: center;
     padding: 58px 22px 28px;
     text-align: center;
-    z-index: 20 !important;
+    z-index: 20;
   }
   .overlay.hidden {
     display: none;
