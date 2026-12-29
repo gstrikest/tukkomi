@@ -1316,9 +1316,11 @@
   startBtn.addEventListener("click", startGame);
   retryBtn.addEventListener("click", startGame);
 
-  shareBtn.addEventListener("click", () => {
+    shareBtn.addEventListener("click", () => {
+    if (shareBtn.disabled) return;
     const loc = getLocale();
-    const text = loc.shareText(score, overReason.textContent);
+    const gameUrl = "https://gstrikest.github.io/tukkomi/";
+    const text = `${loc.shareText(score, overReason.textContent)}\n${gameUrl}`;
     const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
   });
