@@ -91,6 +91,11 @@
     letter-spacing: 0.04em;
     z-index: 25;
   }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   .badge {
     background: rgba(26, 26, 26, 0.08);
     padding: 5px 10px;
@@ -99,6 +104,23 @@
   }
   #scoreDisplay {
     font-size: 14px;
+  }
+  .bgm-btn {
+    appearance: none;
+    border: 2px solid var(--ink);
+    background: #fff;
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 900;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .bgm-btn.muted {
+    background: rgba(26, 26, 26, 0.08);
+    color: #666;
+    border-color: rgba(26, 26, 26, 0.35);
   }
 
   .lang-group {
@@ -378,7 +400,7 @@
   }
 
   /* オーバーレイ（タイトル・ゲームオーバー） */
-    .primary-btn:disabled,
+  .primary-btn:disabled,
   .share-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
@@ -487,13 +509,16 @@
 <div id="app">
   <header>
     <div class="badge" id="scoreDisplay">連続 0</div>
-    <div class="lang-group" aria-label="言語選択">
-      <button type="button" class="lang-btn active" data-lang="ja">日本語</button>
-      <button type="button" class="lang-btn" data-lang="zh">中文</button>
-      <button type="button" class="lang-btn" data-lang="en">EN</button>
-      <button type="button" class="lang-btn" data-lang="ko">한국어</button>
-      <button type="button" class="lang-btn" data-lang="es">ES</button>
-      <button type="button" class="lang-btn" data-lang="id">ID</button>
+    <div class="header-right">
+      <button type="button" id="bgmToggleBtn" class="bgm-btn" aria-pressed="false">BGM ON</button>
+      <div class="lang-group" aria-label="言語選択">
+        <button type="button" class="lang-btn active" data-lang="ja">日本語</button>
+        <button type="button" class="lang-btn" data-lang="zh">中文</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+        <button type="button" class="lang-btn" data-lang="es">ES</button>
+        <button type="button" class="lang-btn" data-lang="id">ID</button>
+      </div>
     </div>
   </header>
 
@@ -581,7 +606,6 @@
       recordLine: (s) => `記録：<b>${s}問連続</b>`,
       shareText: (s, r) => `TUKKOMIで${s}問連続クリア！\n${r}`,
       questions: [
-        // 当たり前やん！（normal）
         { text: "水に濡れたら、そら濡れるわな", type: "normal" },
         { text: "朝になったら太陽が昇ってくる", type: "normal" },
         { text: "冬はだいたい夏より寒い", type: "normal" },
@@ -610,16 +634,12 @@
         { text: "カレー食べたあとのスプーン、黄色くなる", type: "normal" },
         { text: "1足す1は、だいたい2になる", type: "normal" },
         { text: "人間、ずっと走ってたら疲れる", type: "normal" },
-
-        // アゼルバイジャン！（fact）
         { text: "首都がバクーなのは周知の事実やな", type: "country", kind: "fact" },
         { text: "カスピ海の西側にあるのは当然そうやろ", type: "country", kind: "fact" },
         { text: "ジョージアの南東にあるのも常識の範疇", type: "country", kind: "fact" },
         { text: "国旗に三日月と星があるのも基本やで", type: "country", kind: "fact" },
         { text: "通貨がマナトなのも、まあそうなるわな", type: "country", kind: "fact" },
         { text: "コーカサス地方の定番といえばこれや", type: "country", kind: "fact" },
-
-        // アゼルバイジャン！（absurd）
         { text: "昨日カバンに入れといたやつ、あれや", type: "country", kind: "absurd" },
         { text: "今日のお弁当の隅っこに入ってたやつ", type: "country", kind: "absurd" },
         { text: "昨日の夜、冷蔵庫開けて最初に目合ったやつ", type: "country", kind: "absurd" },
@@ -659,7 +679,6 @@
       recordLine: (s) => `记录：<b>连续 ${s} 题</b>`,
       shareText: (s, r) => `我在 TUKKOMI 连续通关了 ${s} 题！\n${r}`,
       questions: [
-        // 废话！（normal）
         { text: "被水淋湿了肯定会湿啊", type: "normal" },
         { text: "到了早上太阳就会升起来", type: "normal" },
         { text: "冬天一般都比夏天冷", type: "normal" },
@@ -682,15 +701,11 @@
         { text: "一加一通常等于二", type: "normal" },
         { text: "人一直跑下去肯定会累", type: "normal" },
         { text: "夏天冰淇淋放久了肯定会化", type: "normal" },
-
-        // 肥皂！（fact）
         { text: "洗澡搓泡泡用的就是这个", type: "country", kind: "fact" },
         { text: "洗手打滑掉进水池里的东西", type: "country", kind: "fact" },
         { text: "以前最常见的块状清洁用品", type: "country", kind: "fact" },
         { text: "掉在地上最容易让人慌的那个", type: "country", kind: "fact" },
         { text: "香喷喷的滑溜溜清洁方块", type: "country", kind: "fact" },
-
-        // 肥皂！（absurd）
         { text: "昨天从口袋里摸出来的那个", type: "country", kind: "absurd" },
         { text: "考试答案全填这个就稳了", type: "country", kind: "absurd" },
         { text: "冰箱最深处结冰的谜之物体", type: "country", kind: "absurd" },
@@ -726,7 +741,6 @@
       recordLine: (s) => `Best run: <b>${s} in a row</b>`,
       shareText: (s, r) => `Cleared ${s} in a row on TUKKOMI!\n${r}`,
       questions: [
-        // No way!（normal: 短くパッと読める不運・ありえない系）
         { text: "Wi-Fi died at 1 HP", type: "normal" },
         { text: "Toast fell butter-side down", type: "normal" },
         { text: "Alarm rang on Sunday", type: "normal" },
@@ -743,15 +757,11 @@
         { text: "Stuck behind a slow walker", type: "normal" },
         { text: "Alarm didn't even go off", type: "normal" },
         { text: "Step on a wet spot, socks on", type: "normal" },
-
-        // Norway!（fact）
         { text: "Capital city: Oslo", type: "country", kind: "fact" },
         { text: "Famous for huge fjords", type: "country", kind: "fact" },
         { text: "Right next to Sweden", type: "country", kind: "fact" },
         { text: "Red, white, blue cross flag", type: "country", kind: "fact" },
         { text: "Home of the Vikings", type: "country", kind: "fact" },
-
-        // Norway!（absurd）
         { text: "Thing inside my left shoe", type: "country", kind: "absurd" },
         { text: "Mystery pebble in my bag", type: "country", kind: "absurd" },
         { text: "Frozen thing in my fridge", type: "country", kind: "absurd" },
@@ -785,7 +795,6 @@
       recordLine: (s) => `기록: <b>${s}연속</b>`,
       shareText: (s, r) => `TUKKOMI에서 ${s}연속 클리어!\n${r}`,
       questions: [
-        // 당연하지!（normal）
         { text: "물에 젖으면 당연히 젖지", type: "normal" },
         { text: "아침이 되면 해가 뜨지", type: "normal" },
         { text: "겨울은 보통 여름보다 춥지", type: "normal" },
@@ -796,14 +805,10 @@
         { text: "빨간불엔 멈추는 게 맞지", type: "normal" },
         { text: "양치 안 하고 자면 입 냄새 나지", type: "normal" },
         { text: "1 더하기 1은 보통 2지", type: "normal" },
-
-        // 당근이지!（fact）
         { text: "토끼가 제일 좋아하는 주황색 채소", type: "country", kind: "fact" },
         { text: "카레에 빠지면 서운한 뿌리채소", type: "country", kind: "fact" },
         { text: "눈사람 코로 자주 쓰는 그거", type: "country", kind: "fact" },
         { text: "시력에 좋다고 흔히 듣는 그거", type: "country", kind: "fact" },
-
-        // 당근이지!（absurd）
         { text: "어제 가방 바닥에서 굴러나온 그거", type: "country", kind: "absurd" },
         { text: "시험 답안 다 찍을 때 믿는 그거", type: "country", kind: "absurd" },
         { text: "냉장고 구석에서 얼어버린 정체불명", type: "country", kind: "absurd" },
@@ -835,7 +840,6 @@
       recordLine: (s) => `Récord: <b>${s} seguidas</b>`,
       shareText: (s, r) => `¡${s} seguidas en TUKKOMI!\n${r}`,
       questions: [
-        // ¡Obvio!（normal）
         { text: "Si llueve sin paraguas, te mojas", type: "normal" },
         { text: "Con 0% de batería se apaga", type: "normal" },
         { text: "En invierno hace más frío", type: "normal" },
@@ -844,14 +848,10 @@
         { text: "Uno más uno suelen ser dos", type: "normal" },
         { text: "En rojo conviene parar", type: "normal" },
         { text: "Sin dinero no se compra", type: "normal" },
-
-        // ¡Ovni!（fact）
         { text: "Plato volador de toda la vida", type: "country", kind: "fact" },
         { text: "Luz rara en el cielo nocturno", type: "country", kind: "fact" },
         { text: "Objeto volador no identificado", type: "country", kind: "fact" },
         { text: "Clásico de Expediente X", type: "country", kind: "fact" },
-
-        // ¡Ovni!（absurd）
         { text: "Lo que rodaba al fondo de mi mochila", type: "country", kind: "absurd" },
         { text: "Piedra misteriosa de mi zapatilla", type: "country", kind: "absurd" },
         { text: "Bloque congelado del fondo de la nevera", type: "country", kind: "absurd" },
@@ -883,7 +883,6 @@
       recordLine: (s) => `Rekor: <b>${s} berturut-turut</b>`,
       shareText: (s, r) => `Tembus ${s} berturut-turut di TUKKOMI!\n${r}`,
       questions: [
-        // Jelas!（normal）
         { text: "Kena hujan tanpa payung ya basah", type: "normal" },
         { text: "Baterai 0% pasti mati sendiri", type: "normal" },
         { text: "Es dibiarkan pasti jadi air", type: "normal" },
@@ -892,14 +891,10 @@
         { text: "Satu tambah satu biasanya dua", type: "normal" },
         { text: "Lari terus pasti capek", type: "normal" },
         { text: "Habis mandi badan pasti basah", type: "normal" },
-
-        // Gelas!（fact）
         { text: "Wadah minum dari kaca atau plastik", type: "country", kind: "fact" },
         { text: "Jatuh ke lantai langsung pecah", type: "country", kind: "fact" },
         { text: "Teman setia teko di meja makan", type: "country", kind: "fact" },
         { text: "Isi es teh manis pas siang bolong", type: "country", kind: "fact" },
-
-        // Gelas!（absurd）
         { text: "Benda yang muter di dasar tas", type: "country", kind: "absurd" },
         { text: "Kerikil misterius di dalam sepatu", type: "country", kind: "absurd" },
         { text: "Bongkahan beku di pojok kulkas", type: "country", kind: "absurd" },
@@ -918,6 +913,89 @@
     es: "ES",
     id: "ID"
   };
+
+  // ===== BGM設定（1プレイごとにランダム選択・ループ・ボイス優先で控えめ） =====
+  const BGM_TRACKS = [
+    "bgm1.mp3",
+    "bgm2.mp3"
+  ];
+  const BGM_VOLUME = 0.28; // 「42」のノリを残しつつツッコミをかき消さない目安
+
+  let bgmAudio = null;
+  let bgmMuted = false;
+  let lastBgmIndex = -1;
+  let bgmFadeTimer = null;
+
+  function pickRandomBgmIndex() {
+    if (BGM_TRACKS.length <= 1) return 0;
+    let idx = Math.floor(Math.random() * BGM_TRACKS.length);
+    if (idx === lastBgmIndex) {
+      idx = (idx + 1) % BGM_TRACKS.length;
+    }
+    lastBgmIndex = idx;
+    return idx;
+  }
+
+  function clearBgmFade() {
+    if (bgmFadeTimer) {
+      clearInterval(bgmFadeTimer);
+      bgmFadeTimer = null;
+    }
+  }
+
+  function startRandomBgmLoop() {
+    clearBgmFade();
+    const idx = pickRandomBgmIndex();
+    const src = BGM_TRACKS[idx];
+
+    if (!bgmAudio) {
+      bgmAudio = new Audio();
+      bgmAudio.preload = "auto";
+      bgmAudio.loop = true;
+      bgmAudio.playsInline = true;
+    }
+
+    bgmAudio.src = src;
+    bgmAudio.loop = true;
+    bgmAudio.currentTime = 0;
+    bgmAudio.volume = bgmMuted ? 0 : BGM_VOLUME;
+
+    if (!bgmMuted) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+
+  function fadeOutBgm(durationMs = 320) {
+    if (!bgmAudio || bgmAudio.paused) return;
+    clearBgmFade();
+    const startVol = bgmAudio.volume;
+    const steps = 8;
+    const intervalMs = Math.max(20, Math.floor(durationMs / steps));
+    let step = 0;
+
+    bgmFadeTimer = setInterval(() => {
+      step++;
+      if (!bgmAudio) {
+        clearBgmFade();
+        return;
+      }
+      const nextVol = Math.max(0, startVol * (1 - step / steps));
+      bgmAudio.volume = nextVol;
+      if (step >= steps) {
+        clearBgmFade();
+        bgmAudio.pause();
+        bgmAudio.volume = bgmMuted ? 0 : BGM_VOLUME;
+      }
+    }, intervalMs);
+  }
+
+  function syncBgmToggleUI() {
+    const btn = document.getElementById("bgmToggleBtn");
+    if (!btn) return;
+    btn.textContent = bgmMuted ? "BGM OFF" : "BGM ON";
+    btn.classList.toggle("muted", bgmMuted);
+    btn.setAttribute("aria-pressed", String(bgmMuted));
+  }
 
   // ===== 音声エンジン（Web Audio API + 言語別キャッシュ + 頭無音トリミング） =====
   let audioCtx = null;
@@ -1011,6 +1089,7 @@
   const dialogueText = document.getElementById("dialogueText");
   const timerFill = document.getElementById("timerFill");
   const scoreDisplay = document.getElementById("scoreDisplay");
+  const bgmToggleBtn = document.getElementById("bgmToggleBtn");
   const slotNormal = document.getElementById("slotNormal");
   const slotCountry = document.getElementById("slotCountry");
   const swapNotice = document.getElementById("swapNotice");
@@ -1042,6 +1121,7 @@
   let deadlineTimer = null;
   let rafId = null;
   let waitStart = 0;
+  let overLockTimer = null;
 
   function getLocale() {
     return LOCALES[activeLang];
@@ -1061,7 +1141,6 @@
     scoreDisplay.textContent = `${loc.scorePrefix}${score}`;
   }
 
-  // 最初は3秒スタートで、内部でこっそりゆるやかに加速
   function getAnswerWindow() {
     return Math.max(1150, 3000 - score * 45);
   }
@@ -1250,12 +1329,11 @@
     }
   }
 
-    let overLockTimer = null;
-
   function gameOver(reason, detail) {
     const loc = getLocale();
     phase = "over";
     stopTimers();
+    fadeOutBgm(320);
     speakerSvg.classList.remove("talking", "urgent");
     btnNormal.disabled = true;
     btnCountry.disabled = true;
@@ -1263,7 +1341,6 @@
     overReason.textContent = reason;
     overDetail.innerHTML = `${detail}<br>${loc.recordLine(score)}`;
 
-    // 連打による誤タップ防止（0.8秒間はリザルトのボタンを押せないようにする）
     retryBtn.disabled = true;
     shareBtn.disabled = true;
     overOverlay.classList.remove("hidden");
@@ -1274,7 +1351,6 @@
       shareBtn.disabled = false;
     }, 800);
   }
-
 
   async function startGame() {
     await ensureLocaleAudio(activeLang);
@@ -1291,6 +1367,8 @@
     applyLocaleUI();
     startOverlay.classList.add("hidden");
     overOverlay.classList.add("hidden");
+
+    startRandomBgmLoop();
     nextTurn();
   }
 
@@ -1308,6 +1386,24 @@
     });
   }
 
+  bgmToggleBtn.addEventListener("click", () => {
+    bgmMuted = !bgmMuted;
+    syncBgmToggleUI();
+    if (!bgmAudio) return;
+
+    if (bgmMuted) {
+      clearBgmFade();
+      bgmAudio.volume = 0;
+      bgmAudio.pause();
+    } else {
+      clearBgmFade();
+      bgmAudio.volume = BGM_VOLUME;
+      if (phase === "typing" || phase === "waiting") {
+        bgmAudio.play().catch(() => {});
+      }
+    }
+  });
+
   langButtons.forEach(btn => {
     btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
   });
@@ -1316,7 +1412,7 @@
   startBtn.addEventListener("click", startGame);
   retryBtn.addEventListener("click", startGame);
 
-    shareBtn.addEventListener("click", () => {
+  shareBtn.addEventListener("click", () => {
     if (shareBtn.disabled) return;
     const loc = getLocale();
     const gameUrl = "https://gstrikest.github.io/tukkomi/";
@@ -1325,6 +1421,7 @@
     window.open(url, "_blank");
   });
 
+  syncBgmToggleUI();
   applyLocaleUI();
 })();
 </script>
