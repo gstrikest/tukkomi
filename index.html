@@ -200,6 +200,10 @@
     border-radius: 999px;
     flex-wrap: wrap;
     justify-content: flex-end;
+    transition: opacity 0.2s;
+  }
+  .lang-group.locked {
+    opacity: 0.45;
   }
   .lang-btn {
     appearance: none;
@@ -216,6 +220,9 @@
   .lang-btn.active {
     background: var(--ink);
     color: #fff;
+  }
+  .lang-btn:disabled {
+    cursor: not-allowed;
   }
 
   /* ステージ（シルエット＋セリフ＋すぐ下にボタン） */
@@ -610,7 +617,7 @@
     <div class="badge" id="scoreDisplay">連続 0</div>
     <div class="header-right">
       <button type="button" id="bgmToggleBtn" class="bgm-btn" aria-pressed="false">BGM ON</button>
-      <div class="lang-group" aria-label="言語選択">
+      <div class="lang-group" id="langGroup" aria-label="言語選択">
         <button type="button" class="lang-btn active" data-lang="ja">日本語</button>
         <button type="button" class="lang-btn" data-lang="zh">中文</button>
         <button type="button" class="lang-btn" data-lang="en">EN</button>
@@ -709,6 +716,15 @@
       wrongSpecialDetail: (q) => `「${q}」に「当たり前やん！」と答えてしまった。`,
       recordLine: (s) => `記録：<b>${s}問連続</b>`,
       shareHead: (s) => `${s}回連続TUKKOMI成功！`,
+      friendReactions: [
+        "友は怒って帰ってしまった…",
+        "友はまだ不満そうだ",
+        "友はニッコリしている",
+        "友はかなり満足している",
+        "友が嬉しすぎて暴れている！",
+        "最終回みたいな舌戦だった！",
+        "友は負けを認めた"
+      ],
       questions: [
         { text: "水に濡れたら、そら濡れるわな", type: "normal" },
         { text: "朝になったら太陽が昇ってくる", type: "normal" },
@@ -782,7 +798,16 @@
       wrongNormalDetail: (q) => `对着「${q}」突然甩了一句肥皂。`,
       wrongSpecialDetail: (q) => `对着「${q}」居然回答了废话！`,
       recordLine: (s) => `记录：<b>连续 ${s} 题</b>`,
-      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
+      shareHead: (s) => `连续 ${s} 次 TUKKOMI 成功！`,
+      friendReactions: [
+        "友气得直接回家了…",
+        "友看起来还是不太满意",
+        "友露出了满意的微笑",
+        "友看起来非常满意",
+        "友开心到直接暴走了！",
+        "简直像最终回一样的嘴炮对决！",
+        "友终于认输了"
+      ],
       questions: [
         { text: "被水淋湿了肯定会湿啊", type: "normal" },
         { text: "到了早上太阳就会升起来", type: "normal" },
@@ -845,7 +870,16 @@
       wrongNormalDetail: (q) => `You randomly yelled "Norway!" at "${q}".`,
       wrongSpecialDetail: (q) => `You hit "No way!" on "${q}".`,
       recordLine: (s) => `Best run: <b>${s} in a row</b>`,
-      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
+      shareHead: (s) => `${s} TUKKOMIs in a row!`,
+      friendReactions: [
+        "友 stormed off angry…",
+        "友 still looks unsatisfied.",
+        "友 is smiling.",
+        "友 is pretty satisfied!",
+        "友 is going wild with joy!",
+        "That banter felt like a series finale!",
+        "友 admitted defeat."
+      ],
       questions: [
         { text: "Wi-Fi died at 1 HP", type: "normal" },
         { text: "Toast fell butter-side down", type: "normal" },
@@ -900,7 +934,16 @@
       wrongNormalDetail: (q) => `「${q}」에 갑자기 당근이지를 날려버렸어.`,
       wrongSpecialDetail: (q) => `「${q}」에 「당연하지!」라고 해버렸어.`,
       recordLine: (s) => `기록: <b>${s}연속</b>`,
-      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
+      shareHead: (s) => `${s}회 연속 TUKKOMI 성공!`,
+      friendReactions: [
+        "友가 화나서 집에 가버렸다…",
+        "友는 아직 불만스러워 보인다",
+        "友가 방긋 웃고 있다",
+        "友는 꽤 만족하고 있다",
+        "友가 너무 기뻐서 날뛰고 있다!",
+        "최종화 같은 말싸움이었다!",
+        "友가 패배를 인정했다"
+      ],
       questions: [
         { text: "물에 젖으면 당연히 젖지", type: "normal" },
         { text: "아침이 되면 해가 뜨지", type: "normal" },
@@ -946,7 +989,16 @@
       wrongNormalDetail: (q) => `Soltaste «¡Ovni!» de la nada ante «${q}».`,
       wrongSpecialDetail: (q) => `Le diste a «¡Obvio!» en «${q}».`,
       recordLine: (s) => `Récord: <b>${s} seguidas</b>`,
-      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
+      shareHead: (s) => `¡${s} TUKKOMIs seguidos!`,
+      friendReactions: [
+        "友 se fue enfadado a casa…",
+        "友 todavía parece insatisfecho.",
+        "友 está sonriendo.",
+        "友 está bastante satisfecho.",
+        "¡友 está desatado de la alegría!",
+        "¡Fue un duelo verbal digno del final!",
+        "友 admitió la derrota."
+      ],
       questions: [
         { text: "Si llueve sin paraguas, te mojas", type: "normal" },
         { text: "Con 0% de batería se apaga", type: "normal" },
@@ -990,7 +1042,16 @@
       wrongNormalDetail: (q) => `Tiba-tiba teriak "Gelas!" buat "${q}".`,
       wrongSpecialDetail: (q) => `Malah nekan "Jelas!" buat "${q}".`,
       recordLine: (s) => `Rekor: <b>${s} berturut-turut</b>`,
-      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
+      shareHead: (s) => `${s} TUKKOMI beruntun berhasil!`,
+      friendReactions: [
+        "友 ngambek terus pulang…",
+        "友 masih kelihatan kurang puas.",
+        "友 lagi senyum-senyum.",
+        "友 lumayan puas!",
+        "友 kelewat senang sampai ngamuk!",
+        "Adu mulutnya kayak episode terakhir!",
+        "友 akhirnya ngaku kalah."
+      ],
       questions: [
         { text: "Kena hujan tanpa payung ya basah", type: "normal" },
         { text: "Baterai 0% pasti mati sendiri", type: "normal" },
@@ -1024,13 +1085,14 @@
   };
 
   function getFriendReaction(streak) {
-    if (streak <= 3) return "友は怒って帰ってしまった…";
-    if (streak <= 10) return "友はまだ不満そうだ";
-    if (streak <= 15) return "友はニッコリしている";
-    if (streak <= 20) return "友はかなり満足している";
-    if (streak <= 30) return "友が嬉しすぎて暴れている！";
-    if (streak <= 40) return "最終回みたいな舌戦だった！";
-    return "友は負けを認めた";
+    const list = LOCALES[activeLang].friendReactions;
+    if (streak <= 3) return list[0];
+    if (streak <= 10) return list[1];
+    if (streak <= 15) return list[2];
+    if (streak <= 20) return list[3];
+    if (streak <= 30) return list[4];
+    if (streak <= 40) return list[5];
+    return list[6];
   }
 
   // ===== BGM設定（1プレイごとにランダム選択・ループ・ボイス優先で控えめ） =====
@@ -1209,6 +1271,7 @@
   const timerFill = document.getElementById("timerFill");
   const scoreDisplay = document.getElementById("scoreDisplay");
   const bgmToggleBtn = document.getElementById("bgmToggleBtn");
+  const langGroup = document.getElementById("langGroup");
   const slotNormal = document.getElementById("slotNormal");
   const slotCountry = document.getElementById("slotCountry");
   const swapNotice = document.getElementById("swapNotice");
@@ -1249,6 +1312,13 @@
     return LOCALES[activeLang];
   }
 
+  function setLangLocked(locked) {
+    langGroup.classList.toggle("locked", locked);
+    langButtons.forEach(btn => {
+      btn.disabled = locked;
+    });
+  }
+
   function applyLocaleUI() {
     const loc = getLocale();
     document.documentElement.lang = loc.htmlLang;
@@ -1264,6 +1334,9 @@
     overCredit.textContent = loc.voiceCredit;
     swapNotice.textContent = loc.swapText;
     scoreDisplay.textContent = `${loc.scorePrefix}${score}`;
+    if (phase === "over") {
+      friendReaction.textContent = getFriendReaction(score);
+    }
   }
 
   function getAnswerWindow() {
@@ -1274,6 +1347,9 @@
   }
 
   function setLanguage(lang) {
+    // プレイ中は言語変更不可（最初とゲームオーバー後のみ変更可能）
+    if (phase !== "idle" && phase !== "over") return;
+
     if (langNoteTimer) clearTimeout(langNoteTimer);
 
     if (!LOCALES[lang]) {
@@ -1292,17 +1368,6 @@
     stopTimers();
     speakerSvg.classList.remove("talking", "urgent");
     applyLocaleUI();
-
-    if (phase === "typing" || phase === "waiting") {
-      score = 0;
-      normalStreak = 0;
-      lastText = "";
-      applyButtonOrder(false, false);
-      applyLocaleUI();
-      ensureLocaleAudio(activeLang).then(() => {
-        if (phase !== "over" && phase !== "idle") nextTurn();
-      });
-    }
   }
 
   function applyButtonOrder(swapped, showBadge = false) {
@@ -1462,6 +1527,7 @@
     speakerSvg.classList.remove("talking", "urgent");
     btnNormal.disabled = true;
     btnCountry.disabled = true;
+    setLangLocked(false);
 
     overReason.textContent = reason;
     overDetail.innerHTML = `${detail}<br>${loc.recordLine(score)}`;
@@ -1493,6 +1559,7 @@
     applyLocaleUI();
     startOverlay.classList.add("hidden");
     overOverlay.classList.add("hidden");
+    setLangLocked(true);
 
     startRandomBgmLoop();
     nextTurn();
@@ -1548,6 +1615,7 @@
   });
 
   syncBgmToggleUI();
+  setLangLocked(false);
   applyLocaleUI();
 })();
 </script>
