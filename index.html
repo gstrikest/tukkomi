@@ -495,6 +495,21 @@
     color: #666;
     font-weight: 700;
   }
+  .voice-credit {
+    margin-top: 6px;
+    font-size: 11px;
+    color: rgba(26, 26, 26, 0.45);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .over-credit {
+    position: absolute;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    font-size: 10px;
+    color: rgba(26, 26, 26, 0.42);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
   .lang-note {
     margin-top: 8px;
     min-height: 1.4em;
@@ -567,6 +582,7 @@
     </p>
     <button id="startBtn" class="primary-btn">スタート</button>
     <div class="sound-note" id="soundNote">🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生</div>
+    <div class="voice-credit" id="voiceCredit">Voice: 音読さん</div>
     <div class="lang-note" id="langNote"></div>
   </div>
 
@@ -577,6 +593,7 @@
     </div>
     <button id="retryBtn" class="primary-btn">もう一回</button>
     <button id="shareBtn" class="share-btn">Xで結果をポスト</button>
+    <div class="over-credit" id="overCredit">Voice: 音読さん</div>
   </div>
 </div>
 
@@ -590,6 +607,7 @@
       audioNormal: "jp1.mp3",
       audioSpecial: "jp2.mp3",
       soundNote: "🔊 jp1.mp3 / jp2.mp3 を自動トリミングして再生",
+      voiceCredit: "Voice: 音読さん",
       titleSub: "黒いやつがシレッと早口でしゃべります。<br>話し始めから3秒以内にツッコめ！",
       startBtn: "スタート",
       retryBtn: "もう一回",
@@ -663,6 +681,7 @@
       audioNormal: "zh1.mp3",
       audioSpecial: "zh2.mp3",
       soundNote: "🔊 自动裁剪 zh1.mp3 / zh2.mp3 开头静音并播放",
+      voiceCredit: "Voice: 音読さん",
       titleSub: "黑影人会一本正经地飞快吐槽。<br>从开口起3秒内赶紧吐槽！",
       startBtn: "开始",
       retryBtn: "再来一次",
@@ -725,6 +744,7 @@
       audioNormal: "en1.mp3",
       audioSpecial: "en2.mp3",
       soundNote: "🔊 Auto-trims leading silence in en1.mp3 / en2.mp3",
+      voiceCredit: "Voice: Ondoku3.com",
       titleSub: "That silhouette is gonna hit you with deadpan lines.<br>Talk back within 3s of the first word!",
       startBtn: "START",
       retryBtn: "AGAIN",
@@ -779,6 +799,7 @@
       audioNormal: "ko1.mp3",
       audioSpecial: "ko2.mp3",
       soundNote: "🔊 ko1.mp3 / ko2.mp3 앞부분 무음 자동 제거 후 재생",
+      voiceCredit: "Voice: Ondoku3.com",
       titleSub: "검은 녀석이 시치미 뚝 떼고 빠르게 말해요.<br>말 시작 후 3초 안에 태클 걸어!",
       startBtn: "시작",
       retryBtn: "다시 하기",
@@ -824,6 +845,7 @@
       audioNormal: "es1.mp3",
       audioSpecial: "es2.mp3",
       soundNote: "🔊 Recorta el silencio inicial de es1.mp3 / es2.mp3",
+      voiceCredit: "Voice: Ondoku3.com",
       titleSub: "La silueta suelta frases rápidas sin pestañear.<br>¡Responde en 3s desde la primera palabra!",
       startBtn: "EMPEZAR",
       retryBtn: "OTRA VEZ",
@@ -867,6 +889,7 @@
       audioNormal: "id1.mp3",
       audioSpecial: "id2.mp3",
       soundNote: "🔊 Pangkas hening awal id1.mp3 / id2.mp3 otomatis",
+      voiceCredit: "Voice: Ondoku3.com",
       titleSub: "Siluetnya ngomong ngebut tanpa kedip.<br>Balas dalam 3 detik sejak kata pertama!",
       startBtn: "MULAI",
       retryBtn: "MAIN LAGI",
@@ -919,7 +942,7 @@
     "bgm1.mp3",
     "bgm2.mp3"
   ];
-  const BGM_VOLUME = 0.28; // 「42」のノリを残しつつツッコミをかき消さない目安
+  const BGM_VOLUME = 0.28;
 
   let bgmAudio = null;
   let bgmMuted = false;
@@ -1104,6 +1127,8 @@
   const retryBtn = document.getElementById("retryBtn");
   const shareBtn = document.getElementById("shareBtn");
   const soundNote = document.getElementById("soundNote");
+  const voiceCredit = document.getElementById("voiceCredit");
+  const overCredit = document.getElementById("overCredit");
   const langNote = document.getElementById("langNote");
   const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
 
@@ -1137,6 +1162,8 @@
     retryBtn.textContent = loc.retryBtn;
     shareBtn.textContent = loc.shareBtn;
     soundNote.textContent = loc.soundNote;
+    voiceCredit.textContent = loc.voiceCredit;
+    overCredit.textContent = loc.voiceCredit;
     swapNotice.textContent = loc.swapText;
     scoreDisplay.textContent = `${loc.scorePrefix}${score}`;
   }
