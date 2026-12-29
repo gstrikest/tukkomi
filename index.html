@@ -479,7 +479,7 @@
   .overlay {
     position: absolute;
     inset: 0;
-    background: rgba(255, 253, 248, 0.72);
+    background: rgba(255, 253, 248, 0.78);
     backdrop-filter: blur(3px);
     display: flex;
     flex-direction: column;
@@ -547,6 +547,17 @@
     color: #333;
     line-height: 1.5;
     margin: 0;
+  }
+  .friend-reaction {
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: #f4f1ea;
+    border: 2px solid var(--ink);
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.4;
   }
   .share-btn {
     margin-top: 12px;
@@ -624,6 +635,7 @@
           <rect x="108" y="96" width="24" height="24" rx="8"/>
           <g id="head" style="transform-origin: 120px 80px;">
             <ellipse cx="120" cy="64" rx="34" ry="40"/>
+            <text x="120" y="75" text-anchor="middle" fill="#ffffff" font-size="30" font-weight="900" font-family="Hiragino Sans, Yu Gothic, Meiryo, sans-serif">友</text>
           </g>
         </g>
       </svg>
@@ -650,7 +662,7 @@
   <div id="startOverlay" class="overlay">
     <h1 class="title-main">TUKKOMI</h1>
     <p class="title-sub" id="titleSub">
-      黒いやつがシレッと早口でしゃべります。<br>
+      友がシレッと早口でしゃべります。<br>
       話し始めから3秒以内にツッコめ！
     </p>
     <button id="startBtn" class="primary-btn">スタート</button>
@@ -663,6 +675,7 @@
     <div class="result-box">
       <p class="result-reason" id="overReason">そこはアゼルバイジャンやろ！</p>
       <p class="result-detail" id="overDetail"></p>
+      <div class="friend-reaction" id="friendReaction"></div>
     </div>
     <button id="retryBtn" class="primary-btn">もう一回</button>
     <button id="shareBtn" class="share-btn">Xで結果をポスト</button>
@@ -681,7 +694,7 @@
       audioSpecial: "jp2.mp3",
       soundNote: "",
       voiceCredit: "Voice: 音読さん",
-      titleSub: "黒いやつがシレッと早口でしゃべります。<br>話し始めから3秒以内にツッコめ！",
+      titleSub: "友がシレッと早口でしゃべります。<br>話し始めから3秒以内にツッコめ！",
       startBtn: "スタート",
       retryBtn: "もう一回",
       shareBtn: "Xで結果をポスト",
@@ -695,7 +708,7 @@
       wrongNormalDetail: (q) => `「${q}」に急にアゼルバイジャンをぶち込んでしまった。`,
       wrongSpecialDetail: (q) => `「${q}」に「当たり前やん！」と答えてしまった。`,
       recordLine: (s) => `記録：<b>${s}問連続</b>`,
-      shareText: (s, r) => `TUKKOMIで${s}問連続クリア！\n${r}`,
+      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
       questions: [
         { text: "水に濡れたら、そら濡れるわな", type: "normal" },
         { text: "朝になったら太陽が昇ってくる", type: "normal" },
@@ -755,7 +768,7 @@
       audioSpecial: "zh2.mp3",
       soundNote: "",
       voiceCredit: "Voice: 音読さん",
-      titleSub: "黑影人会一本正经地飞快吐槽。<br>从开口起3秒内赶紧吐槽！",
+      titleSub: "友会一本正经地飞快吐槽。<br>从开口起3秒内赶紧吐槽！",
       startBtn: "开始",
       retryBtn: "再来一次",
       shareBtn: "分享到 X",
@@ -769,7 +782,7 @@
       wrongNormalDetail: (q) => `对着「${q}」突然甩了一句肥皂。`,
       wrongSpecialDetail: (q) => `对着「${q}」居然回答了废话！`,
       recordLine: (s) => `记录：<b>连续 ${s} 题</b>`,
-      shareText: (s, r) => `我在 TUKKOMI 连续通关了 ${s} 题！\n${r}`,
+      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
       questions: [
         { text: "被水淋湿了肯定会湿啊", type: "normal" },
         { text: "到了早上太阳就会升起来", type: "normal" },
@@ -818,7 +831,7 @@
       audioSpecial: "en2.mp3",
       soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
-      titleSub: "That silhouette is gonna hit you with deadpan lines.<br>Talk back within 3s of the first word!",
+      titleSub: "友 is gonna hit you with deadpan lines.<br>Talk back within 3s of the first word!",
       startBtn: "START",
       retryBtn: "AGAIN",
       shareBtn: "Post to X",
@@ -832,7 +845,7 @@
       wrongNormalDetail: (q) => `You randomly yelled "Norway!" at "${q}".`,
       wrongSpecialDetail: (q) => `You hit "No way!" on "${q}".`,
       recordLine: (s) => `Best run: <b>${s} in a row</b>`,
-      shareText: (s, r) => `Cleared ${s} in a row on TUKKOMI!\n${r}`,
+      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
       questions: [
         { text: "Wi-Fi died at 1 HP", type: "normal" },
         { text: "Toast fell butter-side down", type: "normal" },
@@ -873,7 +886,7 @@
       audioSpecial: "ko2.mp3",
       soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
-      titleSub: "검은 녀석이 시치미 뚝 떼고 빠르게 말해요.<br>말 시작 후 3초 안에 태클 걸어!",
+      titleSub: "友가 시치미 뚝 떼고 빠르게 말해요.<br>말 시작 후 3초 안에 태클 걸어!",
       startBtn: "시작",
       retryBtn: "다시 하기",
       shareBtn: "X에 결과 올리기",
@@ -887,7 +900,7 @@
       wrongNormalDetail: (q) => `「${q}」에 갑자기 당근이지를 날려버렸어.`,
       wrongSpecialDetail: (q) => `「${q}」에 「당연하지!」라고 해버렸어.`,
       recordLine: (s) => `기록: <b>${s}연속</b>`,
-      shareText: (s, r) => `TUKKOMI에서 ${s}연속 클리어!\n${r}`,
+      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
       questions: [
         { text: "물에 젖으면 당연히 젖지", type: "normal" },
         { text: "아침이 되면 해가 뜨지", type: "normal" },
@@ -919,7 +932,7 @@
       audioSpecial: "es2.mp3",
       soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
-      titleSub: "La silueta suelta frases rápidas sin pestañear.<br>¡Responde en 3s desde la primera palabra!",
+      titleSub: "友 suelta frases rápidas sin pestañear.<br>¡Responde en 3s desde la primera palabra!",
       startBtn: "EMPEZAR",
       retryBtn: "OTRA VEZ",
       shareBtn: "Publicar en X",
@@ -933,7 +946,7 @@
       wrongNormalDetail: (q) => `Soltaste «¡Ovni!» de la nada ante «${q}».`,
       wrongSpecialDetail: (q) => `Le diste a «¡Obvio!» en «${q}».`,
       recordLine: (s) => `Récord: <b>${s} seguidas</b>`,
-      shareText: (s, r) => `¡${s} seguidas en TUKKOMI!\n${r}`,
+      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
       questions: [
         { text: "Si llueve sin paraguas, te mojas", type: "normal" },
         { text: "Con 0% de batería se apaga", type: "normal" },
@@ -963,7 +976,7 @@
       audioSpecial: "id2.mp3",
       soundNote: "",
       voiceCredit: "Voice: Ondoku3.com",
-      titleSub: "Siluetnya ngomong ngebut tanpa kedip.<br>Balas dalam 3 detik sejak kata pertama!",
+      titleSub: "友 ngomong ngebut tanpa kedip.<br>Balas dalam 3 detik sejak kata pertama!",
       startBtn: "MULAI",
       retryBtn: "MAIN LAGI",
       shareBtn: "Bagikan ke X",
@@ -977,7 +990,7 @@
       wrongNormalDetail: (q) => `Tiba-tiba teriak "Gelas!" buat "${q}".`,
       wrongSpecialDetail: (q) => `Malah nekan "Jelas!" buat "${q}".`,
       recordLine: (s) => `Rekor: <b>${s} berturut-turut</b>`,
-      shareText: (s, r) => `Tembus ${s} berturut-turut di TUKKOMI!\n${r}`,
+      shareHead: (s) => `${s}回連続TUKKOMI成功！`,
       questions: [
         { text: "Kena hujan tanpa payung ya basah", type: "normal" },
         { text: "Baterai 0% pasti mati sendiri", type: "normal" },
@@ -1009,6 +1022,16 @@
     es: "ES",
     id: "ID"
   };
+
+  function getFriendReaction(streak) {
+    if (streak <= 3) return "友は怒って帰ってしまった…";
+    if (streak <= 10) return "友はまだ不満そうだ";
+    if (streak <= 15) return "友はニッコリしている";
+    if (streak <= 20) return "友はかなり満足している";
+    if (streak <= 30) return "友が嬉しすぎて暴れている！";
+    if (streak <= 40) return "最終回みたいな舌戦だった！";
+    return "友は負けを認めた";
+  }
 
   // ===== BGM設定（1プレイごとにランダム選択・ループ・ボイス優先で控えめ） =====
   const BGM_TRACKS = [
@@ -1195,6 +1218,7 @@
   const overOverlay = document.getElementById("overOverlay");
   const overReason = document.getElementById("overReason");
   const overDetail = document.getElementById("overDetail");
+  const friendReaction = document.getElementById("friendReaction");
   const titleSub = document.getElementById("titleSub");
   const startBtn = document.getElementById("startBtn");
   const retryBtn = document.getElementById("retryBtn");
@@ -1441,6 +1465,7 @@
 
     overReason.textContent = reason;
     overDetail.innerHTML = `${detail}<br>${loc.recordLine(score)}`;
+    friendReaction.textContent = getFriendReaction(score);
 
     retryBtn.disabled = true;
     shareBtn.disabled = true;
@@ -1517,7 +1542,7 @@
     if (shareBtn.disabled) return;
     const loc = getLocale();
     const gameUrl = "https://gstrikest.github.io/tukkomi/";
-    const text = `${loc.shareText(score, overReason.textContent)}\n${gameUrl}`;
+    const text = `${loc.shareHead(score)}\n${getFriendReaction(score)}\n${gameUrl}`;
     const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
   });
