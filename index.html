@@ -84,8 +84,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    padding: 12px 16px 4px;
+    gap: 6px;
+    padding: 12px 12px 4px;
     font-weight: 800;
     font-size: 13px;
     letter-spacing: 0.04em;
@@ -93,30 +93,32 @@
   }
   .badge {
     background: rgba(26, 26, 26, 0.08);
-    padding: 5px 11px;
+    padding: 5px 10px;
     border-radius: 999px;
     white-space: nowrap;
   }
   #scoreDisplay {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .lang-group {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     background: rgba(26, 26, 26, 0.08);
     padding: 3px;
     border-radius: 999px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
   }
   .lang-btn {
     appearance: none;
     border: none;
     background: transparent;
     color: var(--ink);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 800;
-    padding: 4px 8px;
+    padding: 4px 6px;
     border-radius: 999px;
     cursor: pointer;
     line-height: 1;
@@ -484,6 +486,7 @@
       <button type="button" class="lang-btn" data-lang="en">EN</button>
       <button type="button" class="lang-btn" data-lang="ko">한국어</button>
       <button type="button" class="lang-btn" data-lang="es">ES</button>
+      <button type="button" class="lang-btn" data-lang="id">ID</button>
     </div>
   </header>
 
@@ -849,6 +852,54 @@
         { text: "La palabra que retumba en tu cabeza", type: "country", kind: "absurd" },
         { text: "Lo que salió pegado en la lavadora", type: "country", kind: "absurd" }
       ]
+    },
+    id: {
+      htmlLang: "id",
+      normalLabel: "Jelas!",
+      specialLabel: "Gelas!",
+      audioNormal: "id1.mp3",
+      audioSpecial: "id2.mp3",
+      soundNote: "🔊 Pangkas hening awal id1.mp3 / id2.mp3 otomatis",
+      titleSub: "Siluetnya ngomong ngebut tanpa kedip.<br>Balas dalam 3 detik sejak kata pertama!",
+      startBtn: "MULAI",
+      retryBtn: "MAIN LAGI",
+      shareBtn: "Bagikan ke X",
+      scorePrefix: "Runtun ",
+      swapText: "⇄ TUKAR",
+      overNormal: "Itu mah Jelas banget!",
+      overFact: "Di situ jelas Gelas!",
+      overAbsurd: "Mungkin bukan gelas, tapi jelas bukan Jelas juga—sekarang pilih Gelas aja!",
+      timeoutTitle: "KELAMAAN!",
+      timeoutDetail: (q) => `Telat ngebales "${q}"…`,
+      wrongNormalDetail: (q) => `Tiba-tiba teriak "Gelas!" buat "${q}".`,
+      wrongSpecialDetail: (q) => `Malah nekan "Jelas!" buat "${q}".`,
+      recordLine: (s) => `Rekor: <b>${s} berturut-turut</b>`,
+      shareText: (s, r) => `Tembus ${s} berturut-turut di TUKKOMI!\n${r}`,
+      questions: [
+        // Jelas!（normal）
+        { text: "Kena hujan tanpa payung ya basah", type: "normal" },
+        { text: "Baterai 0% pasti mati sendiri", type: "normal" },
+        { text: "Es dibiarkan pasti jadi air", type: "normal" },
+        { text: "Lampu merah ya berhenti dulu", type: "normal" },
+        { text: "Enggak ada uang ya enggak kebeli", type: "normal" },
+        { text: "Satu tambah satu biasanya dua", type: "normal" },
+        { text: "Lari terus pasti capek", type: "normal" },
+        { text: "Habis mandi badan pasti basah", type: "normal" },
+
+        // Gelas!（fact）
+        { text: "Wadah minum dari kaca atau plastik", type: "country", kind: "fact" },
+        { text: "Jatuh ke lantai langsung pecah", type: "country", kind: "fact" },
+        { text: "Teman setia teko di meja makan", type: "country", kind: "fact" },
+        { text: "Isi es teh manis pas siang bolong", type: "country", kind: "fact" },
+
+        // Gelas!（absurd）
+        { text: "Benda yang muter di dasar tas", type: "country", kind: "absurd" },
+        { text: "Kerikil misterius di dalam sepatu", type: "country", kind: "absurd" },
+        { text: "Bongkahan beku di pojok kulkas", type: "country", kind: "absurd" },
+        { text: "Pencet tombol merah di kanan sekarang", type: "country", kind: "absurd" },
+        { text: "Kata yang muter di kepala dari tadi", type: "country", kind: "absurd" },
+        { text: "Barang nyasar dari mesin cuci", type: "country", kind: "absurd" }
+      ]
     }
   };
 
@@ -857,7 +908,8 @@
     zh: "中文",
     en: "EN",
     ko: "한국어",
-    es: "ES"
+    es: "ES",
+    id: "ID"
   };
 
   // ===== 音声エンジン（Web Audio API + 言語別キャッシュ + 頭無音トリミング） =====
