@@ -801,6 +801,54 @@
         { text: "방금 머리속에서 울린 그 단어", type: "country", kind: "absurd" },
         { text: "세탁기에서 같이 나온 낯선 그거", type: "country", kind: "absurd" }
       ]
+    },
+    es: {
+      htmlLang: "es",
+      normalLabel: "¡Obvio!",
+      specialLabel: "¡Ovni!",
+      audioNormal: "es1.mp3",
+      audioSpecial: "es2.mp3",
+      soundNote: "🔊 Recorta el silencio inicial de es1.mp3 / es2.mp3",
+      titleSub: "La silueta suelta frases rápidas sin pestañear.<br>¡Responde en 3s desde la primera palabra!",
+      startBtn: "EMPEZAR",
+      retryBtn: "OTRA VEZ",
+      shareBtn: "Publicar en X",
+      scorePrefix: "Racha ",
+      swapText: "⇄ CAMBIO",
+      overNormal: "¡Eso es un ¡Obvio! de manual!",
+      overFact: "¡Ahí tocaba ¡Ovni! clarísimo!",
+      overAbsurd: "Quizá no sea un ovni, pero tampoco es obvio—¡ahora mismo toca darle a ¡Ovni!!",
+      timeoutTitle: "¡TIEMPO!",
+      timeoutDetail: (q) => `Muy lento con «${q}»…`,
+      wrongNormalDetail: (q) => `Soltaste «¡Ovni!» de la nada ante «${q}».`,
+      wrongSpecialDetail: (q) => `Le diste a «¡Obvio!» en «${q}».`,
+      recordLine: (s) => `Récord: <b>${s} seguidas</b>`,
+      shareText: (s, r) => `¡${s} seguidas en TUKKOMI!\n${r}`,
+      questions: [
+        // ¡Obvio!（normal）
+        { text: "Si llueve sin paraguas, te mojas", type: "normal" },
+        { text: "Con 0% de batería se apaga", type: "normal" },
+        { text: "En invierno hace más frío", type: "normal" },
+        { text: "Si no comes, da hambre", type: "normal" },
+        { text: "El hielo derretido es agua", type: "normal" },
+        { text: "Uno más uno suelen ser dos", type: "normal" },
+        { text: "En rojo conviene parar", type: "normal" },
+        { text: "Sin dinero no se compra", type: "normal" },
+
+        // ¡Ovni!（fact）
+        { text: "Plato volador de toda la vida", type: "country", kind: "fact" },
+        { text: "Luz rara en el cielo nocturno", type: "country", kind: "fact" },
+        { text: "Objeto volador no identificado", type: "country", kind: "fact" },
+        { text: "Clásico de Expediente X", type: "country", kind: "fact" },
+
+        // ¡Ovni!（absurd）
+        { text: "Lo que rodaba al fondo de mi mochila", type: "country", kind: "absurd" },
+        { text: "Piedra misteriosa de mi zapatilla", type: "country", kind: "absurd" },
+        { text: "Bloque congelado del fondo de la nevera", type: "country", kind: "absurd" },
+        { text: "Pulsa ya el botón rojo de la derecha", type: "country", kind: "absurd" },
+        { text: "La palabra que retumba en tu cabeza", type: "country", kind: "absurd" },
+        { text: "Lo que salió pegado en la lavadora", type: "country", kind: "absurd" }
+      ]
     }
   };
 
@@ -966,7 +1014,7 @@
     if (langNoteTimer) clearTimeout(langNoteTimer);
 
     if (!LOCALES[lang]) {
-      langNote.textContent = `${LANG_LABELS[lang]} は準備中（現在は日本語・中文・EN・한국어がプレイ可）`;
+      langNote.textContent = `${LANG_LABELS[lang]} は準備中です`;
       langNoteTimer = setTimeout(() => {
         langNote.textContent = "";
       }, 2200);
