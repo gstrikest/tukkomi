@@ -482,17 +482,17 @@
     box-shadow: none;
   }
   .overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(244, 241, 234, 0.88);
-    backdrop-filter: blur(2px);
+    position: absolute !important;
+    inset: 0 !important;
+    background: rgba(255, 253, 248, 0.72);
+    backdrop-filter: blur(3px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 58px 22px 28px;
     text-align: center;
-    z-index: 20;
+    z-index: 20 !important;
   }
   .overlay.hidden {
     display: none;
