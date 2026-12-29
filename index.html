@@ -27,7 +27,7 @@
     height: 100%;
     background: var(--bg);
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang SC", "Microsoft YaHei", "Yu Gothic", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "PingFang SC", "Microsoft YaHei", "Apple SD Gothic Neo", "Noto Sans KR", "Yu Gothic", sans-serif;
     overflow: hidden;
   }
 
@@ -751,6 +751,56 @@
         { text: "Bottom of the laundry bin", type: "country", kind: "absurd" },
         { text: "That weird noise outside", type: "country", kind: "absurd" }
       ]
+    },
+    ko: {
+      htmlLang: "ko",
+      normalLabel: "당연하지!",
+      specialLabel: "당근이지!",
+      audioNormal: "ko1.mp3",
+      audioSpecial: "ko2.mp3",
+      soundNote: "🔊 ko1.mp3 / ko2.mp3 앞부분 무음 자동 제거 후 재생",
+      titleSub: "검은 녀석이 시치미 뚝 떼고 빠르게 말해요.<br>말 시작 후 3초 안에 태클 걸어!",
+      startBtn: "시작",
+      retryBtn: "다시 하기",
+      shareBtn: "X에 결과 올리기",
+      scorePrefix: "연속 ",
+      swapText: "⇄ 자리 바뀜",
+      overNormal: "거긴 당연하지!잖아!",
+      overFact: "거긴 당근이지!잖아!",
+      overAbsurd: "당근이 아닐 수도 있지만 당연한 것도 아니니까 지금 당장은 당근이지 골라야지!",
+      timeoutTitle: "시간 초과!",
+      timeoutDetail: (q) => `「${q}」에 타이밍을 놓쳤어…`,
+      wrongNormalDetail: (q) => `「${q}」에 갑자기 당근이지를 날려버렸어.`,
+      wrongSpecialDetail: (q) => `「${q}」에 「당연하지!」라고 해버렸어.`,
+      recordLine: (s) => `기록: <b>${s}연속</b>`,
+      shareText: (s, r) => `TUKKOMI에서 ${s}연속 클리어!\n${r}`,
+      questions: [
+        // 당연하지!（normal）
+        { text: "물에 젖으면 당연히 젖지", type: "normal" },
+        { text: "아침이 되면 해가 뜨지", type: "normal" },
+        { text: "겨울은 보통 여름보다 춥지", type: "normal" },
+        { text: "배고프면 밥 먹고 싶지", type: "normal" },
+        { text: "얼음 놔두면 물이 되지", type: "normal" },
+        { text: "배터리 0%면 꺼지지", type: "normal" },
+        { text: "지갑에 돈 없으면 못 사지", type: "normal" },
+        { text: "빨간불엔 멈추는 게 맞지", type: "normal" },
+        { text: "양치 안 하고 자면 입 냄새 나지", type: "normal" },
+        { text: "1 더하기 1은 보통 2지", type: "normal" },
+
+        // 당근이지!（fact）
+        { text: "토끼가 제일 좋아하는 주황색 채소", type: "country", kind: "fact" },
+        { text: "카레에 빠지면 서운한 뿌리채소", type: "country", kind: "fact" },
+        { text: "눈사람 코로 자주 쓰는 그거", type: "country", kind: "fact" },
+        { text: "시력에 좋다고 흔히 듣는 그거", type: "country", kind: "fact" },
+
+        // 당근이지!（absurd）
+        { text: "어제 가방 바닥에서 굴러나온 그거", type: "country", kind: "absurd" },
+        { text: "시험 답안 다 찍을 때 믿는 그거", type: "country", kind: "absurd" },
+        { text: "냉장고 구석에서 얼어버린 정체불명", type: "country", kind: "absurd" },
+        { text: "오른쪽 빨간 버튼 누를 타이밍", type: "country", kind: "absurd" },
+        { text: "방금 머리속에서 울린 그 단어", type: "country", kind: "absurd" },
+        { text: "세탁기에서 같이 나온 낯선 그거", type: "country", kind: "absurd" }
+      ]
     }
   };
 
@@ -916,7 +966,7 @@
     if (langNoteTimer) clearTimeout(langNoteTimer);
 
     if (!LOCALES[lang]) {
-      langNote.textContent = `${LANG_LABELS[lang]} は準備中（現在は日本語・中文・ENがプレイ可）`;
+      langNote.textContent = `${LANG_LABELS[lang]} は準備中（現在は日本語・中文・EN・한국어がプレイ可）`;
       langNoteTimer = setTimeout(() => {
         langNote.textContent = "";
       }, 2200);
