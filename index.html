@@ -253,52 +253,20 @@
     filter: drop-shadow(0 8px 16px rgba(0,0,0,0.12));
   }
 
-  /* シルエットのモーション */
-  .talking #bodyGroup {
-    animation: talkBounce 0.16s infinite alternate ease-in-out;
-  }
-  .talking #head {
-    animation: headBob 0.14s infinite alternate ease-in-out;
-  }
-  .talking #armL {
-    animation: gestureL 0.22s infinite alternate ease-in-out;
-    transform-origin: 85px 128px;
-  }
-  .talking #armR {
-    animation: gestureR 0.19s infinite alternate ease-in-out;
-    transform-origin: 155px 128px;
-  }
+  .talking #bodyGroup { animation: talkBounce 0.16s infinite alternate ease-in-out; }
+  .talking #head { animation: headBob 0.14s infinite alternate ease-in-out; }
+  .talking #armL { animation: gestureL 0.22s infinite alternate ease-in-out; transform-origin: 85px 128px; }
+  .talking #armR { animation: gestureR 0.19s infinite alternate ease-in-out; transform-origin: 155px 128px; }
 
-  .urgent #bodyGroup {
-    animation: talkBounce 0.09s infinite alternate ease-in-out;
-  }
-  .urgent #armL {
-    animation: gestureL 0.11s infinite alternate ease-in-out;
-    transform-origin: 85px 128px;
-  }
-  .urgent #armR {
-    animation: gestureR 0.11s infinite alternate ease-in-out;
-    transform-origin: 155px 128px;
-  }
+  .urgent #bodyGroup { animation: talkBounce 0.09s infinite alternate ease-in-out; }
+  .urgent #armL { animation: gestureL 0.11s infinite alternate ease-in-out; transform-origin: 85px 128px; }
+  .urgent #armR { animation: gestureR 0.11s infinite alternate ease-in-out; transform-origin: 155px 128px; }
 
-  @keyframes talkBounce {
-    from { transform: translateY(0); }
-    to { transform: translateY(-4px); }
-  }
-  @keyframes headBob {
-    from { transform: rotate(-2.5deg) translateY(0); }
-    to { transform: rotate(2.5deg) translateY(-2px); }
-  }
-  @keyframes gestureL {
-    from { transform: rotate(-8deg); }
-    to { transform: rotate(-38deg) translateY(-4px); }
-  }
-  @keyframes gestureR {
-    from { transform: rotate(8deg); }
-    to { transform: rotate(42deg) translateY(-6px); }
-  }
+  @keyframes talkBounce { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+  @keyframes headBob { from { transform: rotate(-2.5deg) translateY(0); } to { transform: rotate(2.5deg) translateY(-2px); } }
+  @keyframes gestureL { from { transform: rotate(-8deg); } to { transform: rotate(-38deg) translateY(-4px); } }
+  @keyframes gestureR { from { transform: rotate(8deg); } to { transform: rotate(42deg) translateY(-6px); } }
 
-  /* 肩から下に出るセリフボックス */
   #dialogueArea {
     position: relative;
     width: calc(100% - 28px);
@@ -337,7 +305,6 @@
     min-height: 1.4em;
   }
 
-  /* 制限時間バー */
   #timerTrack {
     position: absolute;
     left: 14px;
@@ -356,11 +323,8 @@
     transform: scaleX(1);
     transition: background-color 0.1s;
   }
-  #timerFill.low {
-    background: var(--danger);
-  }
+  #timerFill.low { background: var(--danger); }
 
-  /* セリフすぐ下のボタンエリア（当たり判定を最大化・orderで左右入れ替え） */
   #controls {
     position: relative;
     width: calc(100% - 20px);
@@ -386,10 +350,7 @@
     transition: opacity 0.18s, transform 0.18s;
     white-space: nowrap;
   }
-  #swapNotice.show {
-    opacity: 1;
-    transform: translateX(-50%) scale(1);
-  }
+  #swapNotice.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
   .btn-slot {
     position: relative;
@@ -397,20 +358,9 @@
     min-width: 0;
     transition: order 0.12s;
   }
-  .btn-slot.swapped {
-    order: 2;
-  }
-  .btn-slot:not(.swapped) {
-    order: 1;
-  }
-
-  /* 見た目の隙間より少し広くタップを拾う */
-  .btn-slot::after {
-    content: "";
-    position: absolute;
-    inset: -8px -4px;
-    z-index: 1;
-  }
+  .btn-slot.swapped { order: 2; }
+  .btn-slot:not(.swapped) { order: 1; }
+  .btn-slot::after { content: ""; position: absolute; inset: -8px -4px; z-index: 1; }
 
   .choice-btn {
     position: relative;
@@ -433,12 +383,8 @@
     gap: 4px;
     will-change: transform;
   }
-  .choice-btn.annoying-normal {
-    animation: wiggleNormal 1.15s infinite ease-in-out;
-  }
-  .choice-btn.annoying-country {
-    animation: wiggleCountry 0.92s infinite ease-in-out;
-  }
+  .choice-btn.annoying-normal { animation: wiggleNormal 1.15s infinite ease-in-out; }
+  .choice-btn.annoying-country { animation: wiggleCountry 0.92s infinite ease-in-out; }
 
   @keyframes wiggleNormal {
     0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
@@ -460,24 +406,14 @@
     transform: translateY(4px) scale(0.98);
     box-shadow: 0 1px 0 var(--ink);
   }
-  .choice-btn:disabled {
-    animation: none;
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
+  .choice-btn:disabled { animation: none; opacity: 0.45; cursor: not-allowed; }
 
-  #btnNormal {
-    background: #ffffff;
-    color: var(--ink);
-  }
-  #btnCountry {
-    background: var(--accent);
-    color: #ffffff;
-  }
+  #btnNormal { background: #ffffff; color: var(--ink); }
+  #btnCountry { background: var(--accent); color: #ffffff; }
 
-  /* オーバーレイ（タイトル・ゲームオーバー：画面全体に重ね、ヘッダーより下に配置） */
   .primary-btn:disabled,
-  .share-btn:disabled {
+  .share-btn:disabled,
+  .rank-submit-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
     transform: none;
@@ -486,19 +422,23 @@
   .overlay {
     position: absolute;
     inset: 0;
-    background: rgba(255, 253, 248, 0.78);
-    backdrop-filter: blur(3px);
+    background: rgba(255, 253, 248, 0.86);
+    backdrop-filter: blur(4px);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 58px 22px 28px;
+    padding: 58px 18px 24px;
     text-align: center;
     z-index: 20;
+    overflow-y: auto;
   }
-  .overlay.hidden {
-    display: none;
+  #overOverlay {
+    justify-content: flex-start;
+    padding-top: 56px;
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
   }
+  .overlay.hidden { display: none; }
 
   .title-main {
     font-size: clamp(32px, 8.5vw, 44px);
@@ -519,16 +459,16 @@
     border: 3px solid var(--ink);
     background: var(--ink);
     color: #fff;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 900;
-    padding: 15px 40px;
+    padding: 13px 32px;
     border-radius: 999px;
-    box-shadow: 0 5px 0 #000;
+    box-shadow: 0 4px 0 #000;
     cursor: pointer;
     transition: transform 0.06s, box-shadow 0.06s;
   }
   .primary-btn:active {
-    transform: translateY(4px);
+    transform: translateY(3px);
     box-shadow: 0 1px 0 #000;
   }
 
@@ -536,46 +476,170 @@
     width: 100%;
     background: #fff;
     border: 3px solid var(--ink);
-    border-radius: 18px;
-    padding: 18px 16px;
-    margin: 14px 0 20px;
-    box-shadow: 0 5px 0 var(--ink);
+    border-radius: 16px;
+    padding: 14px 14px;
+    margin: 6px 0 10px;
+    box-shadow: 0 4px 0 var(--ink);
   }
   .result-reason {
-    font-size: clamp(17px, 4.6vw, 22px);
+    font-size: clamp(16px, 4.4vw, 20px);
     font-weight: 900;
     color: var(--danger);
-    margin: 0 0 10px;
-    line-height: 1.45;
+    margin: 0 0 8px;
+    line-height: 1.35;
   }
   .result-detail {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     color: #333;
-    line-height: 1.5;
+    line-height: 1.45;
     margin: 0;
   }
+  .my-rank-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 900;
+  }
+  .my-rank-badge.hidden {
+    display: none;
+  }
   .friend-reaction {
-    margin-top: 12px;
-    padding: 8px 12px;
-    border-radius: 12px;
+    margin-top: 10px;
+    padding: 7px 10px;
+    border-radius: 10px;
     background: #f4f1ea;
     border: 2px solid var(--ink);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 900;
     color: var(--ink);
-    line-height: 1.4;
+    line-height: 1.35;
+  }
+
+  /* ランキングUI */
+  .rank-box {
+    width: 100%;
+    background: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 12px 12px 10px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 0 var(--ink);
+    text-align: left;
+  }
+  .rank-title {
+    font-size: 14px;
+    font-weight: 900;
+    text-align: center;
+    margin: 0 0 8px;
+    letter-spacing: 0.03em;
+  }
+  .rank-form {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .rank-form.hidden { display: none; }
+  .rank-input {
+    flex: 1;
+    min-width: 0;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    background: #fffdf8;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .rank-submit-btn {
+    border: 2px solid var(--ink);
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 8px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .rank-status {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent);
+    text-align: center;
+    min-height: 1.2em;
+    margin-bottom: 6px;
+  }
+  .rank-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 170px;
+    overflow-y: auto;
+  }
+  .rank-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    font-size: 13px;
+    font-weight: 800;
+    border-bottom: 1px dashed rgba(26, 26, 26, 0.16);
+  }
+  .rank-item:last-child { border-bottom: none; }
+  .rank-num {
+    display: inline-block;
+    width: 24px;
+    color: #666;
+    font-weight: 900;
+  }
+  .rank-item.top1 .rank-num { color: #d4a017; }
+  .rank-item.top2 .rank-num { color: #6c757d; }
+  .rank-item.top3 .rank-num { color: #b86f42; }
+  .rank-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-right: 8px;
+  }
+  .rank-score {
+    font-weight: 900;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .rank-empty {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #666;
+    padding: 8px 0;
+  }
+
+  .over-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-bottom: 12px;
   }
   .share-btn {
-    margin-top: 12px;
     border: 2px solid var(--ink);
     background: #fff;
     color: var(--ink);
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 800;
-    padding: 10px 24px;
+    padding: 12px 18px;
     border-radius: 999px;
     cursor: pointer;
+    white-space: nowrap;
   }
   .sound-note {
     margin-top: 16px;
@@ -583,9 +647,7 @@
     color: #666;
     font-weight: 700;
   }
-  .sound-note:empty {
-    display: none;
-  }
+  .sound-note:empty { display: none; }
   .voice-credit {
     margin-top: 10px;
     font-size: 11px;
@@ -594,8 +656,8 @@
     letter-spacing: 0.02em;
   }
   .over-footer {
-    position: absolute;
-    bottom: max(10px, env(safe-area-inset-bottom));
+    margin-top: auto;
+    padding-top: 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -629,9 +691,9 @@
     font-weight: 800;
   }
 </style>
-    <!-- Cloudflare Web Analytics -->
-    <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff7aec77b71e4be686529d1c0d78c885"}'></script>
-    <!-- End Cloudflare Web Analytics -->
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ff7aec77b71e4be686529d1c0d78c885"}'></script>
+<!-- End Cloudflare Web Analytics -->
 </head>
 <body>
 <div id="flash"></div>
@@ -702,10 +764,25 @@
     <div class="result-box">
       <p class="result-reason" id="overReason">そこはアゼルバイジャンやろ！</p>
       <p class="result-detail" id="overDetail"></p>
+      <div class="my-rank-badge hidden" id="myRankBadge"></div>
       <div class="friend-reaction" id="friendReaction"></div>
     </div>
-    <button id="retryBtn" class="primary-btn">もう一回</button>
-    <button id="shareBtn" class="share-btn">Xで結果をポスト</button>
+
+    <div class="rank-box">
+      <div class="rank-title" id="rankTitle">日本語 TOP 10</div>
+      <form class="rank-form" id="rankForm">
+        <input type="text" id="rankNickname" class="rank-input" maxlength="12" placeholder="ニックネーム（12文字まで）">
+        <button type="submit" id="rankSubmitBtn" class="rank-submit-btn">登録</button>
+      </form>
+      <div class="rank-status" id="rankStatus"></div>
+      <ul class="rank-list" id="rankList"></ul>
+    </div>
+
+    <div class="over-actions">
+      <button id="retryBtn" class="primary-btn">もう一回</button>
+      <button id="shareBtn" class="share-btn">Xで結果をポスト</button>
+    </div>
+
     <div class="over-footer">
       <a id="followLink" class="follow-link" href="https://x.com/piyostrike" target="_blank" rel="noopener noreferrer">フォローしてね！ → @piyostrike</a>
       <div class="over-credit" id="overCredit">Voice: 音読さん</div>
@@ -715,6 +792,9 @@
 
 <script>
 (() => {
+  const RANKING_API_BASE = "https://tukkomi-api.piyostrike-games.workers.dev";
+  const NICKNAME_STORAGE_KEY = "tukkomi_nickname";
+
   const LOCALES = {
     ja: {
       htmlLang: "ja",
@@ -731,6 +811,16 @@
       shareBtn: "Xで結果をポスト",
       scorePrefix: "連続 ",
       swapText: "⇄ 入れ替わり",
+      rankTitle: "日本語 TOP 10",
+      rankPlaceholder: "ニックネーム（12文字まで）",
+      rankSubmit: "登録",
+      rankLoading: "ランキング読み込み中...",
+      rankEmpty: "まだ記録がありません。最初の1位になろう！",
+      rankSaved: "ランキングに登録しました！",
+      rankNeedName: "ニックネームを入れてね",
+      rankError: "通信エラー。少し待って試してね",
+      myRankLabel: (r, t) => `あなたの順位：${r}位 / ${t}人中`,
+      shareRankLine: (r, t) => `ランキング：${r}位（${t}人中）\n`,
       overNormal: "そこは当たり前やん！やろ",
       overFact: "そこはアゼルバイジャンやろ！",
       overAbsurd: "少なくとも当たり前ではないからアゼルバイジャンと言うしかないやろ！",
@@ -821,6 +911,16 @@
       shareBtn: "分享到 X",
       scorePrefix: "连击 ",
       swapText: "⇄ 换位",
+      rankTitle: "中文 TOP 10",
+      rankPlaceholder: "昵称（最多12字）",
+      rankSubmit: "提交",
+      rankLoading: "加载排行榜中...",
+      rankEmpty: "暂无记录，来争第一吧！",
+      rankSaved: "已成功登上排行榜！",
+      rankNeedName: "请输入昵称",
+      rankError: "网络错误，请稍后再试",
+      myRankLabel: (r, t) => `你的排名：第 ${r} 名 / 共 ${t} 人`,
+      shareRankLine: (r, t) => `排名：第 ${r} 名（共 ${t} 人）\n`,
       overNormal: "这明明是废话吧！",
       overFact: "那里明明是肥皂吧！",
       overAbsurd: "至少这绝对不是废话，那只能选肥皂了吧！",
@@ -897,6 +997,16 @@
       shareBtn: "Post to X",
       scorePrefix: "Streak ",
       swapText: "⇄ SWAPPED",
+      rankTitle: "ENGLISH TOP 10",
+      rankPlaceholder: "Nickname (max 12)",
+      rankSubmit: "Submit",
+      rankLoading: "Loading ranking...",
+      rankEmpty: "No records yet. Be #1!",
+      rankSaved: "Score submitted!",
+      rankNeedName: "Enter a nickname",
+      rankError: "Network error. Try again.",
+      myRankLabel: (r, t) => `Your rank: #${r} / ${t}`,
+      shareRankLine: (r, t) => `Rank: #${r} / ${t}\n`,
       overNormal: "That's a straight-up No way!",
       overFact: "That's clearly Norway!",
       overAbsurd: "At least it's definitely not \"No way!\", so Norway is the only choice!",
@@ -967,6 +1077,16 @@
       shareBtn: "X에 결과 올리기",
       scorePrefix: "연속 ",
       swapText: "⇄ 자리 바뀜",
+      rankTitle: "한국어 TOP 10",
+      rankPlaceholder: "닉네임 (최대 12자)",
+      rankSubmit: "등록",
+      rankLoading: "랭킹 불러오는 중...",
+      rankEmpty: "아직 기록이 없어요. 첫 1등 도전!",
+      rankSaved: "랭킹에 등록되었어요!",
+      rankNeedName: "닉네임을 입력해 주세요",
+      rankError: "통신 오류. 잠시 후 다시 시도해 주세요",
+      myRankLabel: (r, t) => `내 순위: ${r}위 / ${t}명 중`,
+      shareRankLine: (r, t) => `랭킹: ${r}위 (${t}명 중)\n`,
       overNormal: "거긴 당연하지!잖아!",
       overFact: "거긴 당근이지!잖아!",
       overAbsurd: "적어도 당연한 건 아니니까 당근이지라고 할 수밖에 없잖아!",
@@ -1057,6 +1177,16 @@
       shareBtn: "Publicar en X",
       scorePrefix: "Racha ",
       swapText: "⇄ CAMBIO",
+      rankTitle: "ESPAÑOL TOP 10",
+      rankPlaceholder: "Apodo (máx. 12)",
+      rankSubmit: "Enviar",
+      rankLoading: "Cargando ranking...",
+      rankEmpty: "Sin récords aún. ¡Sé el #1!",
+      rankSaved: "¡Puntuación enviada!",
+      rankNeedName: "Escribe un apodo",
+      rankError: "Error de red. Inténtalo luego.",
+      myRankLabel: (r, t) => `Tu puesto: #${r} / ${t}`,
+      shareRankLine: (r, t) => `Puesto: #${r} / ${t}\n`,
       overNormal: "¡Eso es un ¡Obvio! de manual!",
       overFact: "¡Ahí tocaba ¡Ovni! clarísimo!",
       overAbsurd: "Al menos obvio no es, ¡así que solo queda decir ¡Ovni!!",
@@ -1146,6 +1276,16 @@
       shareBtn: "Bagikan ke X",
       scorePrefix: "Runtun ",
       swapText: "⇄ TUKAR",
+      rankTitle: "INDONESIA TOP 10",
+      rankPlaceholder: "Nama panggilan (maks 12)",
+      rankSubmit: "Kirim",
+      rankLoading: "Memuat peringkat...",
+      rankEmpty: "Belum ada rekor. Jadi #1!",
+      rankSaved: "Skor berhasil dikirim!",
+      rankNeedName: "Masukkan nama panggilan",
+      rankError: "Gagal terhubung. Coba lagi.",
+      myRankLabel: (r, t) => `Peringkatmu: #${r} / ${t}`,
+      shareRankLine: (r, t) => `Peringkat: #${r} / ${t}\n`,
       overNormal: "Itu mah Jelas banget!",
       overFact: "Di situ jelas Gelas!",
       overAbsurd: "Setidaknya itu bukan Jelas, jadi ya cuma bisa bilang Gelas!",
@@ -1223,12 +1363,7 @@
   };
 
   const LANG_LABELS = {
-    ja: "日本語",
-    zh: "中文",
-    en: "EN",
-    ko: "한국어",
-    es: "ES",
-    id: "ID"
+    ja: "日本語", zh: "中文", en: "EN", ko: "한국어", es: "ES", id: "ID"
   };
 
   function getFriendReaction(streak) {
@@ -1242,11 +1377,8 @@
     return list[6];
   }
 
-  // ===== BGM設定（1プレイごとにランダム選択・ループ・ボイス優先で控えめ） =====
-  const BGM_TRACKS = [
-    "bgm1.mp3",
-    "bgm2.mp3"
-  ];
+  // ===== BGM設定 =====
+  const BGM_TRACKS = ["bgm1.mp3", "bgm2.mp3"];
   const BGM_VOLUME = 0.28;
 
   let bgmAudio = null;
@@ -1257,9 +1389,7 @@
   function pickRandomBgmIndex() {
     if (BGM_TRACKS.length <= 1) return 0;
     let idx = Math.floor(Math.random() * BGM_TRACKS.length);
-    if (idx === lastBgmIndex) {
-      idx = (idx + 1) % BGM_TRACKS.length;
-    }
+    if (idx === lastBgmIndex) idx = (idx + 1) % BGM_TRACKS.length;
     lastBgmIndex = idx;
     return idx;
   }
@@ -1274,23 +1404,17 @@
   function startRandomBgmLoop() {
     clearBgmFade();
     const idx = pickRandomBgmIndex();
-    const src = BGM_TRACKS[idx];
-
     if (!bgmAudio) {
       bgmAudio = new Audio();
       bgmAudio.preload = "auto";
       bgmAudio.loop = true;
       bgmAudio.playsInline = true;
     }
-
-    bgmAudio.src = src;
+    bgmAudio.src = BGM_TRACKS[idx];
     bgmAudio.loop = true;
     bgmAudio.currentTime = 0;
     bgmAudio.volume = bgmMuted ? 0 : BGM_VOLUME;
-
-    if (!bgmMuted) {
-      bgmAudio.play().catch(() => {});
-    }
+    if (!bgmMuted) bgmAudio.play().catch(() => {});
   }
 
   function fadeOutBgm(durationMs = 320) {
@@ -1300,15 +1424,10 @@
     const steps = 8;
     const intervalMs = Math.max(20, Math.floor(durationMs / steps));
     let step = 0;
-
     bgmFadeTimer = setInterval(() => {
       step++;
-      if (!bgmAudio) {
-        clearBgmFade();
-        return;
-      }
-      const nextVol = Math.max(0, startVol * (1 - step / steps));
-      bgmAudio.volume = nextVol;
+      if (!bgmAudio) { clearBgmFade(); return; }
+      bgmAudio.volume = Math.max(0, startVol * (1 - step / steps));
       if (step >= steps) {
         clearBgmFade();
         bgmAudio.pause();
@@ -1325,7 +1444,7 @@
     btn.setAttribute("aria-pressed", String(bgmMuted));
   }
 
-  // ===== 音声エンジン（Web Audio API + 言語別キャッシュ + 頭無音トリミング） =====
+  // ===== 音声エンジン =====
   let audioCtx = null;
   const buffersByLang = {};
 
@@ -1340,16 +1459,9 @@
     }
     const newLength = buffer.length - startOffset;
     if (newLength <= 0 || startOffset === 0) return buffer;
-
-    const trimmed = audioCtx.createBuffer(
-      buffer.numberOfChannels,
-      newLength,
-      buffer.sampleRate
-    );
+    const trimmed = audioCtx.createBuffer(buffer.numberOfChannels, newLength, buffer.sampleRate);
     for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-      const oldData = buffer.getChannelData(ch);
-      const newData = trimmed.getChannelData(ch);
-      newData.set(oldData.subarray(startOffset));
+      trimmed.getChannelData(ch).set(buffer.getChannelData(ch).subarray(startOffset));
     }
     return trimmed;
   }
@@ -1358,8 +1470,7 @@
     try {
       const res = await fetch(url);
       if (!res.ok) throw new Error("fetch failed");
-      const arrayBuf = await res.arrayBuffer();
-      const decoded = await audioCtx.decodeAudioData(arrayBuf);
+      const decoded = await audioCtx.decodeAudioData(await res.arrayBuffer());
       return trimLeadingSilence(decoded);
     } catch (e) {
       return null;
@@ -1383,7 +1494,6 @@
   function playVoice(type) {
     if (!audioCtx) return;
     if (audioCtx.state === "suspended") audioCtx.resume();
-
     const buf = buffersByLang[activeLang]?.[type];
     if (buf) {
       const src = audioCtx.createBufferSource();
@@ -1410,7 +1520,7 @@
     }
   }
 
-  // ===== ゲーム状態 =====
+  // ===== DOM参照 =====
   const appEl = document.getElementById("app");
   const flashEl = document.getElementById("flash");
   const speakerSvg = document.getElementById("speakerSvg");
@@ -1428,6 +1538,7 @@
   const overOverlay = document.getElementById("overOverlay");
   const overReason = document.getElementById("overReason");
   const overDetail = document.getElementById("overDetail");
+  const myRankBadge = document.getElementById("myRankBadge");
   const friendReaction = document.getElementById("friendReaction");
   const titleSub = document.getElementById("titleSub");
   const startBtn = document.getElementById("startBtn");
@@ -1439,6 +1550,13 @@
   const overCredit = document.getElementById("overCredit");
   const langNote = document.getElementById("langNote");
   const langButtons = Array.from(document.querySelectorAll(".lang-btn"));
+
+  const rankTitle = document.getElementById("rankTitle");
+  const rankForm = document.getElementById("rankForm");
+  const rankNickname = document.getElementById("rankNickname");
+  const rankSubmitBtn = document.getElementById("rankSubmitBtn");
+  const rankStatus = document.getElementById("rankStatus");
+  const rankList = document.getElementById("rankList");
 
   let activeLang = "ja";
   let score = 0;
@@ -1455,6 +1573,14 @@
   let rafId = null;
   let waitStart = 0;
   let overLockTimer = null;
+  let submittedThisRun = false;
+  let myRank = null;
+  let myTotal = null;
+
+  try {
+    const savedName = localStorage.getItem(NICKNAME_STORAGE_KEY);
+    if (savedName) rankNickname.value = savedName;
+  } catch (e) {}
 
   function getLocale() {
     return LOCALES[activeLang];
@@ -1462,9 +1588,18 @@
 
   function setLangLocked(locked) {
     langGroup.classList.toggle("locked", locked);
-    langButtons.forEach(btn => {
-      btn.disabled = locked;
-    });
+    langButtons.forEach(btn => { btn.disabled = locked; });
+  }
+
+  function updateMyRankBadge() {
+    const loc = getLocale();
+    if (myRank && myTotal) {
+      myRankBadge.textContent = loc.myRankLabel(myRank, myTotal);
+      myRankBadge.classList.remove("hidden");
+    } else {
+      myRankBadge.textContent = "";
+      myRankBadge.classList.add("hidden");
+    }
   }
 
   function applyLocaleUI() {
@@ -1483,65 +1618,150 @@
     overCredit.textContent = loc.voiceCredit;
     swapNotice.textContent = loc.swapText;
     scoreDisplay.textContent = `${loc.scorePrefix}${score}`;
+    rankTitle.textContent = loc.rankTitle;
+    rankNickname.placeholder = loc.rankPlaceholder;
+    rankSubmitBtn.textContent = loc.rankSubmit;
+    updateMyRankBadge();
     if (phase === "over") {
       friendReaction.textContent = getFriendReaction(score);
     }
   }
 
-  function getAnswerWindow() {
-    return Math.max(1150, 3000 - score * 45);
+  // ===== ランキング通信・描画 =====
+  function renderRankingList(items) {
+    const loc = getLocale();
+    rankList.innerHTML = "";
+    if (!Array.isArray(items) || items.length === 0) {
+      const li = document.createElement("li");
+      li.className = "rank-empty";
+      li.textContent = loc.rankEmpty;
+      rankList.appendChild(li);
+      return;
+    }
+    items.forEach((row, i) => {
+      const li = document.createElement("li");
+      li.className = "rank-item";
+      if (i === 0) li.classList.add("top1");
+      else if (i === 1) li.classList.add("top2");
+      else if (i === 2) li.classList.add("top3");
+
+      const numSpan = document.createElement("span");
+      numSpan.className = "rank-num";
+      numSpan.textContent = `${i + 1}.`;
+
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "rank-name";
+      nameSpan.textContent = String(row.nickname || "???");
+
+      const scoreSpan = document.createElement("span");
+      scoreSpan.className = "rank-score";
+      scoreSpan.textContent = `${row.score}`;
+
+      li.appendChild(numSpan);
+      li.appendChild(nameSpan);
+      li.appendChild(scoreSpan);
+      rankList.appendChild(li);
+    });
   }
-  function getTypeInterval() {
-    return Math.max(20, 44 - score * 0.7);
+
+  async function fetchRanking() {
+    const loc = getLocale();
+    const targetLang = activeLang;
+    rankList.innerHTML = `<li class="rank-empty">${loc.rankLoading}</li>`;
+    try {
+      const res = await fetch(`${RANKING_API_BASE}/ranking?lang=${encodeURIComponent(targetLang)}`);
+      if (!res.ok) throw new Error("fetch failed");
+      const data = await res.json();
+      if (activeLang === targetLang) {
+        renderRankingList(data.ranking || []);
+      }
+    } catch (e) {
+      if (activeLang === targetLang) {
+        rankList.innerHTML = `<li class="rank-empty">${loc.rankError}</li>`;
+      }
+    }
   }
 
-  function setLanguage(lang) {
-    // プレイ中は言語変更不可（最初とゲームオーバー後のみ変更可能）
-    if (phase !== "idle" && phase !== "over") return;
-
-    if (langNoteTimer) clearTimeout(langNoteTimer);
-
-    if (!LOCALES[lang]) {
-      langNote.textContent = `${LANG_LABELS[lang]} は準備中です`;
-      langNoteTimer = setTimeout(() => {
-        langNote.textContent = "";
-      }, 2200);
+  rankForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (submittedThisRun) return;
+    const loc = getLocale();
+    const nickname = rankNickname.value.trim().slice(0, 12);
+    if (!nickname) {
+      rankStatus.textContent = loc.rankNeedName;
+      rankNickname.focus();
       return;
     }
 
+    try {
+      localStorage.setItem(NICKNAME_STORAGE_KEY, nickname);
+    } catch (err) {}
+
+    rankSubmitBtn.disabled = true;
+    rankStatus.textContent = loc.rankLoading;
+
+    try {
+      const res = await fetch(`${RANKING_API_BASE}/score`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lang: activeLang,
+          nickname,
+          score
+        })
+      });
+      if (!res.ok) throw new Error("submit failed");
+      const data = await res.json();
+      submittedThisRun = true;
+      myRank = data.rank || null;
+      myTotal = data.total || null;
+      updateMyRankBadge();
+      rankForm.classList.add("hidden");
+      rankStatus.textContent = loc.rankSaved;
+      renderRankingList(data.ranking || []);
+    } catch (err) {
+      rankSubmitBtn.disabled = false;
+      rankStatus.textContent = loc.rankError;
+    }
+  });
+
+  function getAnswerWindow() { return Math.max(1150, 3000 - score * 45); }
+  function getTypeInterval() { return Math.max(20, 44 - score * 0.7); }
+
+  function setLanguage(lang) {
+    if (phase !== "idle" && phase !== "over") return;
+    if (langNoteTimer) clearTimeout(langNoteTimer);
+    if (!LOCALES[lang]) {
+      langNote.textContent = `${LANG_LABELS[lang]} は準備中です`;
+      langNoteTimer = setTimeout(() => { langNote.textContent = ""; }, 2200);
+      return;
+    }
     activeLang = lang;
-    langButtons.forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.lang === lang);
-    });
+    langButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.lang === lang));
     langNote.textContent = "";
     stopTimers();
     speakerSvg.classList.remove("talking", "urgent");
     applyLocaleUI();
+    if (phase === "over") {
+      fetchRanking();
+    }
   }
 
   function applyButtonOrder(swapped, showBadge = false) {
     isSwapped = swapped;
     slotNormal.classList.toggle("swapped", swapped);
     slotCountry.classList.toggle("swapped", !swapped);
-
     if (showBadge) {
       swapNotice.classList.add("show");
       if (swapNoticeTimer) clearTimeout(swapNoticeTimer);
-      swapNoticeTimer = setTimeout(() => {
-        swapNotice.classList.remove("show");
-      }, 650);
+      swapNoticeTimer = setTimeout(() => swapNotice.classList.remove("show"), 650);
     }
   }
 
   function maybeSwapButtons() {
-    if (score < 20) {
-      applyButtonOrder(false, false);
-      return;
-    }
+    if (score < 20) { applyButtonOrder(false, false); return; }
     const swapProb = Math.min(0.45, 0.22 + (score - 20) * 0.015);
-    if (Math.random() < swapProb) {
-      applyButtonOrder(!isSwapped, true);
-    }
+    if (Math.random() < swapProb) applyButtonOrder(!isSwapped, true);
   }
 
   function triggerShake(strong = false) {
@@ -1613,16 +1833,13 @@
 
   function startCountdown(windowMs) {
     waitStart = performance.now();
-
     function updateBar() {
       if (phase === "over" || phase === "idle") return;
       const elapsed = performance.now() - waitStart;
       const remain = Math.max(0, 1 - elapsed / windowMs);
       timerFill.style.transform = `scaleX(${remain})`;
       if (remain < 0.35) timerFill.classList.add("low");
-      if (elapsed < windowMs) {
-        rafId = requestAnimationFrame(updateBar);
-      }
+      if (elapsed < windowMs) rafId = requestAnimationFrame(updateBar);
     }
     rafId = requestAnimationFrame(updateBar);
 
@@ -1634,7 +1851,6 @@
 
   function handleAnswer(selected) {
     if (phase !== "typing" && phase !== "waiting") return;
-
     const loc = getLocale();
     playVoice(selected);
     stopTimers();
@@ -1653,9 +1869,7 @@
       }
       btnNormal.disabled = true;
       btnCountry.disabled = true;
-      setTimeout(() => {
-        if (phase !== "over") nextTurn();
-      }, 260);
+      setTimeout(() => { if (phase !== "over") nextTurn(); }, 260);
     } else {
       triggerShake(true);
       triggerFlash();
@@ -1678,13 +1892,28 @@
     btnCountry.disabled = true;
     setLangLocked(false);
 
+    submittedThisRun = false;
+    myRank = null;
+    myTotal = null;
+    updateMyRankBadge();
+
     overReason.textContent = reason;
     overDetail.innerHTML = `${detail}<br>${loc.recordLine(score)}`;
     friendReaction.textContent = getFriendReaction(score);
 
+    rankStatus.textContent = "";
+    rankSubmitBtn.disabled = false;
+    if (score >= 1) {
+      rankForm.classList.remove("hidden");
+    } else {
+      rankForm.classList.add("hidden");
+    }
+
     retryBtn.disabled = true;
     shareBtn.disabled = true;
+    overOverlay.scrollTop = 0;
     overOverlay.classList.remove("hidden");
+    fetchRanking();
 
     if (overLockTimer) clearTimeout(overLockTimer);
     overLockTimer = setTimeout(() => {
@@ -1695,13 +1924,15 @@
 
   async function startGame() {
     await ensureLocaleAudio(activeLang);
-    if (audioCtx && audioCtx.state === "suspended") {
-      await audioCtx.resume();
-    }
+    if (audioCtx && audioCtx.state === "suspended") await audioCtx.resume();
 
     score = 0;
     normalStreak = 0;
     lastText = "";
+    submittedThisRun = false;
+    myRank = null;
+    myTotal = null;
+    updateMyRankBadge();
     langNote.textContent = "";
     applyButtonOrder(false, false);
     swapNotice.classList.remove("show");
@@ -1723,16 +1954,13 @@
       lastInputAt = now;
       handleAnswer(type);
     });
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-    });
+    btn.addEventListener("click", (e) => { e.preventDefault(); });
   }
 
   bgmToggleBtn.addEventListener("click", () => {
     bgmMuted = !bgmMuted;
     syncBgmToggleUI();
     if (!bgmAudio) return;
-
     if (bgmMuted) {
       clearBgmFade();
       bgmAudio.volume = 0;
@@ -1740,9 +1968,7 @@
     } else {
       clearBgmFade();
       bgmAudio.volume = BGM_VOLUME;
-      if (phase === "typing" || phase === "waiting") {
-        bgmAudio.play().catch(() => {});
-      }
+      if (phase === "typing" || phase === "waiting") bgmAudio.play().catch(() => {});
     }
   });
 
@@ -1758,7 +1984,8 @@
     if (shareBtn.disabled) return;
     const loc = getLocale();
     const gameUrl = "https://gstrikest.github.io/tukkomi/";
-    const text = `${loc.shareHead(score)}\n${getFriendReaction(score)}\n#TUKKOMI\n${gameUrl}`;
+    const rankLine = (myRank && myTotal) ? loc.shareRankLine(myRank, myTotal) : "";
+    const text = `${loc.shareHead(score)}\n${rankLine}${getFriendReaction(score)}\n#TUKKOMI\n${gameUrl}`;
     const url = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
     window.open(url, "_blank");
   });
