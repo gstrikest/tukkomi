@@ -146,7 +146,7 @@
     100% { opacity: 0; }
   }
 
-  /* ヘッダー（常にオーバーレイより前面で確実に押せるように z-index: 30） */
+  /* ヘッダー */
   header {
     position: relative;
     display: flex;
@@ -225,7 +225,7 @@
     cursor: not-allowed;
   }
 
-  /* ステージ（シルエット＋セリフ＋すぐ下にボタン） */
+  /* ステージ */
   #stage {
     position: relative;
     flex: 1;
@@ -414,7 +414,8 @@
   .primary-btn:disabled,
   .share-btn:disabled,
   .top-btn:disabled,
-  .rank-submit-btn:disabled {
+  .rank-submit-btn:disabled,
+  .rank-load-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
     transform: none;
@@ -569,6 +570,23 @@
     cursor: pointer;
     white-space: nowrap;
   }
+  .rank-load-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 6px 0 4px;
+  }
+  .rank-load-wrap.hidden { display: none; }
+  .rank-load-btn {
+    appearance: none;
+    border: 2px solid var(--ink);
+    background: #fffdf8;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
   .rank-status {
     font-size: 12px;
     font-weight: 800;
@@ -584,6 +602,7 @@
     max-height: 170px;
     overflow-y: auto;
   }
+  .rank-list.hidden { display: none; }
   .rank-item {
     display: flex;
     align-items: center;
@@ -789,7 +808,10 @@
         <button type="submit" id="rankSubmitBtn" class="rank-submit-btn">登録</button>
       </form>
       <div class="rank-status" id="rankStatus"></div>
-      <ul class="rank-list" id="rankList"></ul>
+      <div class="rank-load-wrap" id="rankLoadWrap">
+        <button type="button" id="rankLoadBtn" class="rank-load-btn">ランキングを見る</button>
+      </div>
+      <ul class="rank-list hidden" id="rankList"></ul>
     </div>
 
     <div class="over-actions">
@@ -831,6 +853,7 @@
       rankTitle: "日本語 TOP 10",
       rankPlaceholder: "ニックネーム（12文字まで）",
       rankSubmit: "登録",
+      rankLoadBtn: "ランキングを見る",
       rankLoading: "ランキング読み込み中...",
       rankEmpty: "まだ記録がありません。最初の1位になろう！",
       rankSaved: "ランキングに登録しました！",
@@ -932,6 +955,7 @@
       rankTitle: "中文 TOP 10",
       rankPlaceholder: "昵称（最多12字）",
       rankSubmit: "提交",
+      rankLoadBtn: "查看排行榜",
       rankLoading: "加载排行榜中...",
       rankEmpty: "暂无记录，来争第一吧！",
       rankSaved: "已成功登上排行榜！",
@@ -1019,6 +1043,7 @@
       rankTitle: "ENGLISH TOP 10",
       rankPlaceholder: "Nickname (max 12)",
       rankSubmit: "Submit",
+      rankLoadBtn: "Show Ranking",
       rankLoading: "Loading ranking...",
       rankEmpty: "No records yet. Be #1!",
       rankSaved: "Score submitted!",
@@ -1100,6 +1125,7 @@
       rankTitle: "한국어 TOP 10",
       rankPlaceholder: "닉네임 (최대 12자)",
       rankSubmit: "등록",
+      rankLoadBtn: "랭킹 보기",
       rankLoading: "랭킹 불러오는 중...",
       rankEmpty: "아직 기록이 없어요. 첫 1등 도전!",
       rankSaved: "랭킹에 등록되었어요!",
@@ -1201,6 +1227,7 @@
       rankTitle: "ESPAÑOL TOP 10",
       rankPlaceholder: "Apodo (máx. 12)",
       rankSubmit: "Enviar",
+      rankLoadBtn: "Ver ranking",
       rankLoading: "Cargando ranking...",
       rankEmpty: "Sin récords aún. ¡Sé el #1!",
       rankSaved: "¡Puntuación enviada!",
@@ -1301,6 +1328,7 @@
       rankTitle: "INDONESIA TOP 10",
       rankPlaceholder: "Nama panggilan (maks 12)",
       rankSubmit: "Kirim",
+      rankLoadBtn: "Lihat Peringkat",
       rankLoading: "Memuat peringkat...",
       rankEmpty: "Belum ada rekor. Jadi #1!",
       rankSaved: "Skor berhasil dikirim!",
@@ -1578,6 +1606,8 @@
   const rankForm = document.getElementById("rankForm");
   const rankNickname = document.getElementById("rankNickname");
   const rankSubmitBtn = document.getElementById("rankSubmitBtn");
+  const rankLoadWrap = document.getElementById("rankLoadWrap");
+  const rankLoadBtn = document.getElementById("rankLoadBtn");
   const rankStatus = document.getElementById("rankStatus");
   const rankList = document.getElementById("rankList");
 
@@ -1645,6 +1675,7 @@
     rankTitle.textContent = loc.rankTitle;
     rankNickname.placeholder = loc.rankPlaceholder;
     rankSubmitBtn.textContent = loc.rankSubmit;
+    rankLoadBtn.textContent = loc.rankLoadBtn;
     updateMyRankBadge();
     if (phase === "over") {
       friendReaction.textContent = getFriendReaction(score);
@@ -1660,6 +1691,7 @@
       li.className = "rank-empty";
       li.textContent = loc.rankEmpty;
       rankList.appendChild(li);
+      rankList.classList.remove("hidden");
       return;
     }
     items.forEach((row, i) => {
@@ -1686,11 +1718,14 @@
       li.appendChild(scoreSpan);
       rankList.appendChild(li);
     });
+    rankList.classList.remove("hidden");
   }
 
   async function fetchRanking() {
     const loc = getLocale();
     const targetLang = activeLang;
+    rankLoadBtn.disabled = true;
+    rankList.classList.remove("hidden");
     rankList.innerHTML = `<li class="rank-empty">${loc.rankLoading}</li>`;
     try {
       const res = await fetch(`${RANKING_API_BASE}/ranking?lang=${encodeURIComponent(targetLang)}`);
@@ -1698,13 +1733,20 @@
       const data = await res.json();
       if (activeLang === targetLang) {
         renderRankingList(data.ranking || []);
+        rankLoadWrap.classList.add("hidden");
       }
     } catch (e) {
       if (activeLang === targetLang) {
         rankList.innerHTML = `<li class="rank-empty">${loc.rankError}</li>`;
+        rankLoadBtn.disabled = false;
       }
     }
   }
+
+  rankLoadBtn.addEventListener("click", () => {
+    if (rankLoadBtn.disabled) return;
+    fetchRanking();
+  });
 
   rankForm.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -1741,6 +1783,7 @@
       myTotal = data.total || null;
       updateMyRankBadge();
       rankForm.classList.add("hidden");
+      rankLoadWrap.classList.add("hidden");
       rankStatus.textContent = loc.rankSaved;
       renderRankingList(data.ranking || []);
     } catch (err) {
@@ -1753,7 +1796,6 @@
   function getTypeInterval() { return Math.max(20, 44 - score * 0.7); }
 
   function setLanguage(lang) {
-    // プレイ中とリザルト画面では言語変更不可（タイトル画面のみ可能）
     if (phase !== "idle") return;
     if (langNoteTimer) clearTimeout(langNoteTimer);
     if (!LOCALES[lang]) {
@@ -1925,6 +1967,10 @@
 
     rankStatus.textContent = "";
     rankSubmitBtn.disabled = false;
+    rankList.innerHTML = "";
+    rankList.classList.add("hidden");
+    rankLoadBtn.disabled = false;
+    rankLoadWrap.classList.remove("hidden");
     if (score >= 1) {
       rankForm.classList.remove("hidden");
     } else {
@@ -1936,7 +1982,6 @@
     topBtn.disabled = true;
     overOverlay.scrollTop = 0;
     overOverlay.classList.remove("hidden");
-    fetchRanking();
 
     if (overLockTimer) clearTimeout(overLockTimer);
     overLockTimer = setTimeout(() => {
