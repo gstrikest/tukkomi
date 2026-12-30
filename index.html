@@ -1729,7 +1729,8 @@
   function getTypeInterval() { return Math.max(20, 44 - score * 0.7); }
 
   function setLanguage(lang) {
-    if (phase !== "idle" && phase !== "over") return;
+    // プレイ中とリザルト画面では言語変更不可（タイトル画面のみ可能）
+    if (phase !== "idle") return;
     if (langNoteTimer) clearTimeout(langNoteTimer);
     if (!LOCALES[lang]) {
       langNote.textContent = `${LANG_LABELS[lang]} は準備中です`;
@@ -1742,9 +1743,6 @@
     stopTimers();
     speakerSvg.classList.remove("talking", "urgent");
     applyLocaleUI();
-    if (phase === "over") {
-      fetchRanking();
-    }
   }
 
   function applyButtonOrder(swapped, showBadge = false) {
@@ -1890,7 +1888,7 @@
     speakerSvg.classList.remove("talking", "urgent");
     btnNormal.disabled = true;
     btnCountry.disabled = true;
-    setLangLocked(false);
+    setLangLocked(true);
 
     submittedThisRun = false;
     myRank = null;
