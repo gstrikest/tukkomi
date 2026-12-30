@@ -413,6 +413,7 @@
 
   .primary-btn:disabled,
   .share-btn:disabled,
+  .top-btn:disabled,
   .rank-submit-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
@@ -628,7 +629,7 @@
     justify-content: center;
     gap: 10px;
     width: 100%;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
   }
   .share-btn {
     border: 2px solid var(--ink);
@@ -640,6 +641,19 @@
     border-radius: 999px;
     cursor: pointer;
     white-space: nowrap;
+  }
+  .top-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: rgba(26, 26, 26, 0.72);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 6px 14px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   .sound-note {
     margin-top: 16px;
@@ -783,6 +797,8 @@
       <button id="shareBtn" class="share-btn">Xで結果をポスト</button>
     </div>
 
+    <button type="button" id="topBtn" class="top-btn">トップへ戻る（言語変更）</button>
+
     <div class="over-footer">
       <a id="followLink" class="follow-link" href="https://x.com/piyostrike" target="_blank" rel="noopener noreferrer">フォローしてね！ → @piyostrike</a>
       <div class="over-credit" id="overCredit">Voice: 音読さん</div>
@@ -809,6 +825,7 @@
       startBtn: "スタート",
       retryBtn: "もう一回",
       shareBtn: "Xで結果をポスト",
+      topBtn: "トップへ戻る（言語変更）",
       scorePrefix: "連続 ",
       swapText: "⇄ 入れ替わり",
       rankTitle: "日本語 TOP 10",
@@ -909,6 +926,7 @@
       startBtn: "开始",
       retryBtn: "再来一次",
       shareBtn: "分享到 X",
+      topBtn: "返回标题（切换语言）",
       scorePrefix: "连击 ",
       swapText: "⇄ 换位",
       rankTitle: "中文 TOP 10",
@@ -995,6 +1013,7 @@
       startBtn: "START",
       retryBtn: "AGAIN",
       shareBtn: "Post to X",
+      topBtn: "Back to Title (Language)",
       scorePrefix: "Streak ",
       swapText: "⇄ SWAPPED",
       rankTitle: "ENGLISH TOP 10",
@@ -1075,6 +1094,7 @@
       startBtn: "시작",
       retryBtn: "다시 하기",
       shareBtn: "X에 결과 올리기",
+      topBtn: "처음으로 (언어 변경)",
       scorePrefix: "연속 ",
       swapText: "⇄ 자리 바뀜",
       rankTitle: "한국어 TOP 10",
@@ -1175,6 +1195,7 @@
       startBtn: "EMPEZAR",
       retryBtn: "OTRA VEZ",
       shareBtn: "Publicar en X",
+      topBtn: "Volver al inicio (Idioma)",
       scorePrefix: "Racha ",
       swapText: "⇄ CAMBIO",
       rankTitle: "ESPAÑOL TOP 10",
@@ -1274,6 +1295,7 @@
       startBtn: "MULAI",
       retryBtn: "MAIN LAGI",
       shareBtn: "Bagikan ke X",
+      topBtn: "Kembali ke Awal (Bahasa)",
       scorePrefix: "Runtun ",
       swapText: "⇄ TUKAR",
       rankTitle: "INDONESIA TOP 10",
@@ -1544,6 +1566,7 @@
   const startBtn = document.getElementById("startBtn");
   const retryBtn = document.getElementById("retryBtn");
   const shareBtn = document.getElementById("shareBtn");
+  const topBtn = document.getElementById("topBtn");
   const followLink = document.getElementById("followLink");
   const soundNote = document.getElementById("soundNote");
   const voiceCredit = document.getElementById("voiceCredit");
@@ -1612,6 +1635,7 @@
     startBtn.textContent = loc.startBtn;
     retryBtn.textContent = loc.retryBtn;
     shareBtn.textContent = loc.shareBtn;
+    topBtn.textContent = loc.topBtn;
     followLink.textContent = loc.followLabel;
     soundNote.textContent = loc.soundNote;
     voiceCredit.textContent = loc.voiceCredit;
@@ -1909,6 +1933,7 @@
 
     retryBtn.disabled = true;
     shareBtn.disabled = true;
+    topBtn.disabled = true;
     overOverlay.scrollTop = 0;
     overOverlay.classList.remove("hidden");
     fetchRanking();
@@ -1917,7 +1942,34 @@
     overLockTimer = setTimeout(() => {
       retryBtn.disabled = false;
       shareBtn.disabled = false;
+      topBtn.disabled = false;
     }, 800);
+  }
+
+  function backToTitle() {
+    if (overLockTimer) clearTimeout(overLockTimer);
+    stopTimers();
+    fadeOutBgm(200);
+    phase = "idle";
+    score = 0;
+    normalStreak = 0;
+    lastText = "";
+    submittedThisRun = false;
+    myRank = null;
+    myTotal = null;
+    updateMyRankBadge();
+    speakerSvg.classList.remove("talking", "urgent");
+    dialogueText.textContent = "";
+    timerFill.style.transform = "scaleX(1)";
+    timerFill.classList.remove("low");
+    btnNormal.disabled = true;
+    btnCountry.disabled = true;
+    applyButtonOrder(false, false);
+    swapNotice.classList.remove("show");
+    overOverlay.classList.add("hidden");
+    startOverlay.classList.remove("hidden");
+    setLangLocked(false);
+    applyLocaleUI();
   }
 
   async function startGame() {
@@ -1977,6 +2029,7 @@
   bindChoiceButton(btnCountry, "country");
   startBtn.addEventListener("click", startGame);
   retryBtn.addEventListener("click", startGame);
+  topBtn.addEventListener("click", backToTitle);
 
   shareBtn.addEventListener("click", () => {
     if (shareBtn.disabled) return;
